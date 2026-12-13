@@ -1,0 +1,2330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Manage BLAGSH customer accounts: create, edit, and remove customer profiles and saved delivery details.">
+  <meta name="theme-color" content="#F7F4ED">
+  <title>Customers | BLAGSH Admin</title>
+  <link rel="icon" type="image/png" href="../assets/muffiness-logo.png">
+
+  <!-- Google Fonts: Bricolage Grotesque (Brand/Page Title) + Figtree (UI & Tabular Data) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Lucide Icons (Rounded stroke geometry) -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    :root {
+      /* BLAGSH Botanical Bakery Tokens */
+      --bg-paper: #F7F4ED;
+      --bg-sidebar: #EFECE3;
+      --surface-elevated: #FCFBF7;
+      --surface-hover: #F2EFE7;
+      --surface-active: #E3ECD9;
+
+      --ink-primary: #1C291B;
+      --ink-secondary: #4D5B4A;
+      --ink-muted: #6C7968;
+      --ink-inverse: #FCFBF7;
+
+      --brand-forest: #2A4028;
+      --brand-forest-hover: #1E301C;
+      --brand-forest-active: #162415;
+      --brand-sage: #758A6B;
+      --brand-pistachio: #B6D4A1;
+
+      --border-hairline: rgba(28, 41, 27, 0.11);
+      --border-strong: rgba(28, 41, 27, 0.22);
+      --focus-ring: rgba(42, 64, 40, 0.16);
+
+      --error-ink: #9E3325;
+      --error-bg: #FCF0ED;
+      --error-border: rgba(158, 51, 37, 0.28);
+
+      --active-dot: #2B6A37;
+      --warm-dot: #8C4E1F;
+
+      --font-display: 'Bricolage Grotesque', system-ui, -apple-system, sans-serif;
+      --font-sans: 'Figtree', system-ui, -apple-system, sans-serif;
+
+      --sidebar-width: 236px;
+      --radius-sm: 8px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    ::selection {
+      background-color: #D5E6C7;
+      color: var(--ink-primary);
+    }
+
+    html {
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      font-variant-numeric: tabular-nums;
+      background-color: var(--bg-paper);
+      color: var(--ink-primary);
+      line-height: 1.5;
+      min-height: 100dvh;
+      caret-color: var(--brand-forest);
+    }
+
+    .lucide {
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 1.8;
+      flex-shrink: 0;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--brand-forest);
+      outline-offset: 2px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* =========================================
+       App Shell
+       ========================================= */
+    .app-shell {
+      display: grid;
+      grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+      min-height: 100dvh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100dvh;
+      background-color: var(--bg-sidebar);
+      border-right: 1px solid var(--border-hairline);
+      padding: 22px 14px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      z-index: 40;
+    }
+
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 10px 20px;
+    }
+
+    .sidebar-brand img {
+      width: 34px;
+      height: 34px;
+      object-fit: contain;
+    }
+
+    .sidebar-brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.1;
+    }
+
+    .sidebar-wordmark {
+      font-family: var(--font-display);
+      font-size: 1.125rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--ink-primary);
+    }
+
+    .sidebar-role {
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .sidebar-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: var(--radius-md);
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      transition: background-color 0.16s ease, color 0.16s ease;
+    }
+
+    .nav-link .lucide {
+      width: 17px;
+      height: 17px;
+      color: var(--ink-muted);
+      transition: color 0.16s ease;
+    }
+
+    .nav-link:hover {
+      background-color: rgba(28, 41, 27, 0.05);
+      color: var(--ink-primary);
+    }
+
+    .nav-link:hover .lucide {
+      color: var(--ink-primary);
+    }
+
+    .nav-link.is-active {
+      background-color: var(--surface-active);
+      color: var(--ink-primary);
+      font-weight: 600;
+    }
+
+    .nav-link.is-active .lucide {
+      color: var(--brand-forest);
+    }
+
+    .sidebar-footer {
+      padding-top: 14px;
+      border-top: 1px solid var(--border-hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    /* Mobile Header Bar */
+    .mobile-topbar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background-color: var(--bg-sidebar);
+      border-bottom: 1px solid var(--border-hairline);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .mobile-topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .mobile-topbar img {
+      width: 30px;
+      height: 30px;
+      object-fit: contain;
+    }
+
+    .mobile-topbar-title {
+      font-family: var(--font-display);
+      font-size: 1.0625rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-hairline);
+      background-color: var(--surface-elevated);
+      color: var(--ink-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.16s ease, border-color 0.16s ease;
+    }
+
+    .icon-btn:hover {
+      background-color: #FFFFFF;
+      border-color: var(--border-strong);
+    }
+
+    .icon-btn.is-primary {
+      background-color: var(--brand-forest);
+      border-color: var(--brand-forest);
+      color: var(--ink-inverse);
+    }
+
+    .icon-btn.is-primary:hover {
+      background-color: var(--brand-forest-hover);
+      border-color: var(--brand-forest-hover);
+    }
+
+    .icon-btn .lucide {
+      width: 17px;
+      height: 17px;
+    }
+
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background-color: rgba(20, 31, 19, 0.36);
+      z-index: 35;
+    }
+
+    .sidebar-backdrop.is-open {
+      display: block;
+    }
+
+    /* =========================================
+       Main Content Area
+       ========================================= */
+    .main-area {
+      padding: 28px 36px 48px;
+      min-width: 0;
+    }
+
+    .content-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* Page Header */
+    .page-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .page-title {
+      font-family: var(--font-display);
+      font-size: 1.625rem;
+      font-weight: 600;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+      color: var(--ink-primary);
+    }
+
+    .page-subtitle {
+      font-size: 0.875rem;
+      color: var(--ink-secondary);
+      margin-top: 4px;
+    }
+
+    .primary-action-btn {
+      height: 38px;
+      padding: 0 15px;
+      border-radius: var(--radius-sm);
+      border: 0;
+      background-color: var(--brand-forest);
+      color: var(--ink-inverse);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.16s ease, transform 0.16s var(--ease-out);
+    }
+
+    .primary-action-btn:hover {
+      background-color: var(--brand-forest-hover);
+    }
+
+    .primary-action-btn:active {
+      background-color: var(--brand-forest-active);
+      transform: translateY(1px);
+    }
+
+    .primary-action-btn .lucide {
+      width: 16px;
+      height: 16px;
+    }
+
+    /* =========================================
+       Unified 3-Column Summary Strip
+       ========================================= */
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      background-color: var(--surface-elevated);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .summary-cell {
+      padding: 18px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      border-right: 1px solid var(--border-hairline);
+    }
+
+    .summary-cell:last-child {
+      border-right: 0;
+    }
+
+    .summary-label {
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .summary-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background-color: var(--active-dot);
+    }
+
+    .summary-dot[hidden] {
+      display: none;
+    }
+
+    .summary-value {
+      font-size: 1.5rem;
+      font-weight: 600;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+      color: var(--ink-primary);
+    }
+
+    .summary-meta {
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+    }
+
+    /* =========================================
+       Customers Table Surface
+       ========================================= */
+    .table-surface {
+      background-color: var(--surface-elevated);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .table-toolbar {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px 16px;
+    }
+
+    .filter-tabs {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .tab-btn {
+      height: 32px;
+      padding: 0 11px;
+      border-radius: var(--radius-sm);
+      border: 0;
+      background: transparent;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      background-color: var(--surface-hover);
+      color: var(--ink-primary);
+    }
+
+    .tab-btn.is-active {
+      background-color: var(--surface-active);
+      color: var(--ink-primary);
+      font-weight: 600;
+    }
+
+    .tab-count {
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+      font-weight: 500;
+    }
+
+    .tab-btn.is-active .tab-count {
+      color: var(--brand-forest);
+    }
+
+    .toolbar-filters {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .search-shell {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-shell .lucide {
+      position: absolute;
+      left: 10px;
+      width: 15px;
+      height: 15px;
+      color: var(--ink-muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      height: 34px;
+      width: 224px;
+      padding: 0 12px 0 32px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-hairline);
+      background-color: var(--bg-paper);
+      font-size: 0.8125rem;
+      color: var(--ink-primary);
+      transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .search-input::placeholder {
+      color: var(--ink-muted);
+    }
+
+    .search-input:focus {
+      outline: none;
+      background-color: #FFFFFF;
+      border-color: var(--brand-forest);
+      box-shadow: 0 0 0 3px var(--focus-ring);
+    }
+
+    .filter-select {
+      height: 34px;
+      padding: 0 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-hairline);
+      background-color: var(--bg-paper);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: var(--ink-primary);
+      cursor: pointer;
+    }
+
+    .filter-select:focus {
+      outline: none;
+      border-color: var(--brand-forest);
+      box-shadow: 0 0 0 3px var(--focus-ring);
+    }
+
+    /* Data Table */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .customers-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.875rem;
+    }
+
+    .customers-table thead th {
+      padding: 11px 18px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      border-bottom: 1px solid var(--border-hairline);
+      background-color: rgba(239, 236, 227, 0.45);
+      white-space: nowrap;
+    }
+
+    .customers-table th.is-right,
+    .customers-table td.is-right {
+      text-align: right;
+    }
+
+    .customers-table tbody tr {
+      border-bottom: 1px solid var(--border-hairline);
+      transition: background-color 0.14s ease;
+    }
+
+    .customers-table tbody tr:last-child {
+      border-bottom: 0;
+    }
+
+    .customers-table tbody tr:hover {
+      background-color: rgba(242, 239, 231, 0.65);
+    }
+
+    .customers-table tbody td {
+      padding: 14px 18px;
+      vertical-align: middle;
+    }
+
+    /* Customer Identity Cell */
+    .customer-cell {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 220px;
+    }
+
+    .customer-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      background-color: var(--surface-active);
+      border: 1px solid rgba(42, 64, 40, 0.14);
+      color: var(--brand-forest);
+      font-family: var(--font-display);
+      font-size: 0.875rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      letter-spacing: -0.02em;
+    }
+
+    .customer-meta {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .customer-name {
+      font-weight: 600;
+      color: var(--ink-primary);
+      line-height: 1.3;
+    }
+
+    .customer-email {
+      font-size: 0.8125rem;
+      color: var(--ink-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 260px;
+    }
+
+    /* Contact & Address Cell */
+    .contact-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 180px;
+    }
+
+    .contact-phone {
+      font-weight: 500;
+      color: var(--ink-primary);
+      font-size: 0.875rem;
+    }
+
+    .contact-empty {
+      color: var(--ink-muted);
+      font-size: 0.8125rem;
+    }
+
+    .contact-address {
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+      max-width: 250px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Orders & Spend Cell */
+    .orders-count {
+      font-weight: 600;
+      color: var(--ink-primary);
+      display: block;
+    }
+
+    .orders-spent {
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+      display: block;
+      margin-top: 1px;
+    }
+
+    .date-cell {
+      font-size: 0.8125rem;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    /* Row Edit Action */
+    .edit-btn {
+      height: 32px;
+      padding: 0 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-hairline);
+      background-color: transparent;
+      color: var(--ink-secondary);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .edit-btn:hover {
+      background-color: #FFFFFF;
+      border-color: var(--border-strong);
+      color: var(--ink-primary);
+    }
+
+    .edit-btn .lucide {
+      width: 14px;
+      height: 14px;
+    }
+
+    /* Empty State */
+    .empty-state {
+      padding: 52px 24px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .empty-state[hidden] {
+      display: none;
+    }
+
+    .empty-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background-color: var(--bg-sidebar);
+      color: var(--ink-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .empty-icon .lucide {
+      width: 20px;
+      height: 20px;
+    }
+
+    .empty-title {
+      font-size: 0.9375rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .empty-copy {
+      font-size: 0.8125rem;
+      color: var(--ink-muted);
+      max-width: 38ch;
+    }
+
+    .clear-filters-btn {
+      margin-top: 4px;
+      height: 34px;
+      padding: 0 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-hairline);
+      background-color: var(--bg-paper);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: var(--ink-primary);
+      cursor: pointer;
+    }
+
+    .clear-filters-btn:hover {
+      background-color: #FFFFFF;
+      border-color: var(--border-strong);
+    }
+
+    /* Table Footer */
+    .table-footer {
+      padding: 12px 18px;
+      border-top: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+    }
+
+    /* =========================================
+       Slide-Over Add / Edit Customer Drawer
+       ========================================= */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(20, 31, 19, 0.32);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+      z-index: 50;
+    }
+
+    .drawer-backdrop.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .editor-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      height: 100dvh;
+      width: min(440px, 100vw);
+      background-color: var(--surface-elevated);
+      border-left: 1px solid var(--border-hairline);
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform 0.28s var(--ease-out);
+      z-index: 60;
+    }
+
+    .editor-drawer.is-open {
+      transform: translateX(0);
+    }
+
+    .drawer-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .drawer-title {
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .drawer-form {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 24px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* Account Activity Mini Strip (visible when editing) */
+    .account-stats-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      background-color: var(--bg-paper);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .account-stats-strip[hidden] {
+      display: none;
+    }
+
+    .account-stat {
+      padding: 11px 12px;
+      border-right: 1px solid var(--border-hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .account-stat:last-child {
+      border-right: 0;
+    }
+
+    .account-stat-label {
+      font-size: 0.7rem;
+      color: var(--ink-muted);
+      font-weight: 500;
+    }
+
+    .account-stat-val {
+      font-size: 0.9375rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    /* Form Fields */
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-label {
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: var(--ink-primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .field-optional {
+      font-size: 0.75rem;
+      font-weight: 400;
+      color: var(--ink-muted);
+    }
+
+    .field-input,
+    .field-textarea {
+      width: 100%;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-hairline);
+      background-color: var(--bg-paper);
+      font-size: 0.875rem;
+      color: var(--ink-primary);
+      transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .field-input {
+      height: 40px;
+      padding: 0 12px;
+    }
+
+    .field-textarea {
+      padding: 10px 12px;
+      min-height: 82px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    .field-input::placeholder,
+    .field-textarea::placeholder {
+      color: var(--ink-muted);
+    }
+
+    .field-input:focus,
+    .field-textarea:focus {
+      outline: none;
+      background-color: #FFFFFF;
+      border-color: var(--brand-forest);
+      box-shadow: 0 0 0 3px var(--focus-ring);
+    }
+
+    .password-shell {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .password-shell .field-input {
+      padding-right: 40px;
+    }
+
+    .password-toggle {
+      position: absolute;
+      right: 4px;
+      width: 32px;
+      height: 32px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--ink-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .password-toggle:hover {
+      color: var(--ink-primary);
+      background-color: rgba(28, 41, 27, 0.05);
+    }
+
+    .password-toggle .lucide {
+      width: 16px;
+      height: 16px;
+    }
+
+    .field-hint {
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+      line-height: 1.4;
+    }
+
+    .field-group.has-error .field-input,
+    .field-group.has-error .field-textarea {
+      border-color: var(--error-border);
+      background-color: var(--error-bg);
+    }
+
+    .field-error {
+      font-size: 0.75rem;
+      color: var(--error-ink);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .field-error[hidden] {
+      display: none;
+    }
+
+    .field-error .lucide {
+      width: 13px;
+      height: 13px;
+    }
+
+    /* Inline 2-step Delete Zone */
+    .delete-zone {
+      padding-top: 14px;
+      border-top: 1px solid var(--border-hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .delete-zone[hidden] {
+      display: none;
+    }
+
+    .delete-trigger-btn {
+      align-self: flex-start;
+      border: 0;
+      background: transparent;
+      color: var(--error-ink);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      padding: 4px 0;
+    }
+
+    .delete-trigger-btn:hover {
+      text-decoration: underline;
+    }
+
+    .delete-trigger-btn .lucide {
+      width: 14px;
+      height: 14px;
+    }
+
+    .delete-confirm-box {
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background-color: var(--error-bg);
+      border: 1px solid var(--error-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.8125rem;
+      color: var(--error-ink);
+    }
+
+    .delete-confirm-box[hidden] {
+      display: none;
+    }
+
+    .delete-confirm-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .danger-btn {
+      height: 30px;
+      padding: 0 11px;
+      border-radius: 6px;
+      border: 0;
+      background-color: var(--error-ink);
+      color: #FFFFFF;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .danger-cancel-btn {
+      height: 30px;
+      padding: 0 10px;
+      border-radius: 6px;
+      border: 1px solid var(--error-border);
+      background-color: transparent;
+      color: var(--error-ink);
+      font-size: 0.75rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .delete-locked-note {
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      line-height: 1.45;
+    }
+
+    .delete-locked-note[hidden] {
+      display: none;
+    }
+
+    .delete-locked-note .lucide {
+      width: 15px;
+      height: 15px;
+      margin-top: 2px;
+      color: var(--ink-muted);
+    }
+
+    /* Drawer Footer */
+    .drawer-footer {
+      padding: 16px 24px;
+      border-top: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      background-color: var(--surface-elevated);
+    }
+
+    .secondary-btn {
+      height: 40px;
+      padding: 0 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-hairline);
+      background-color: transparent;
+      color: var(--ink-primary);
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .secondary-btn:hover {
+      background-color: var(--surface-hover);
+      border-color: var(--border-strong);
+    }
+
+    .drawer-submit-btn {
+      height: 40px;
+      padding: 0 18px;
+      border-radius: var(--radius-sm);
+      border: 0;
+      background-color: var(--brand-forest);
+      color: var(--ink-inverse);
+      font-size: 0.875rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: background-color 0.16s ease, opacity 0.16s ease;
+    }
+
+    .drawer-submit-btn:hover:not(:disabled) {
+      background-color: var(--brand-forest-hover);
+    }
+
+    .drawer-submit-btn:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      background-color: var(--ink-primary);
+      color: var(--ink-inverse);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      opacity: 0;
+      transform: translate(-50%, 8px);
+      pointer-events: none;
+      white-space: nowrap;
+      transition: opacity 0.2s ease, transform 0.2s var(--ease-out);
+      z-index: 80;
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    .toast .lucide {
+      width: 15px;
+      height: 15px;
+      color: var(--brand-pistachio);
+    }
+
+    .toast.is-error .lucide {
+      color: #F4A396;
+    }
+
+    /* =========================================
+       Responsive Breakpoints
+       ========================================= */
+    @media (max-width: 900px) {
+      .app-shell {
+        grid-template-columns: 1fr;
+      }
+
+      .mobile-topbar {
+        display: flex;
+      }
+
+      .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 260px;
+        transform: translateX(-100%);
+        transition: transform 0.24s var(--ease-out);
+      }
+
+      .sidebar.is-open {
+        transform: translateX(0);
+      }
+
+      .main-area {
+        padding: 20px 16px 36px;
+      }
+
+      .page-header .primary-action-btn {
+        display: none;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .summary-strip {
+        grid-template-columns: 1fr;
+      }
+
+      .summary-cell {
+        border-right: 0;
+        border-bottom: 1px solid var(--border-hairline);
+        padding: 14px 18px;
+        flex-direction: row;
+        align-items: baseline;
+        justify-content: space-between;
+      }
+
+      .summary-cell:last-child {
+        border-bottom: 0;
+      }
+
+      .summary-meta {
+        display: none;
+      }
+
+      .toolbar-filters {
+        width: 100%;
+      }
+
+      .search-shell {
+        flex: 1;
+        min-width: 150px;
+      }
+
+      .search-input {
+        width: 100%;
+      }
+
+      /* Mobile stacked customer rows */
+      .customers-table thead {
+        display: none;
+      }
+
+      .customers-table,
+      .customers-table tbody,
+      .customers-table tr,
+      .customers-table td {
+        display: block;
+        width: 100%;
+      }
+
+      .customers-table tbody tr {
+        padding: 14px 16px;
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 10px 12px;
+        align-items: center;
+      }
+
+      .customers-table tbody td {
+        padding: 0;
+      }
+
+      .customers-table tbody td.col-customer {
+        grid-column: 1 / -1;
+        grid-row: 1;
+      }
+
+      .customers-table tbody td.col-contact {
+        grid-column: 1 / -1;
+        grid-row: 2;
+      }
+
+      .customers-table tbody td.col-orders {
+        grid-column: 1;
+        grid-row: 3;
+        text-align: left;
+      }
+
+      .customers-table tbody td.col-joined {
+        display: none;
+      }
+
+      .customers-table tbody td.col-action {
+        grid-column: 2;
+        grid-row: 3;
+        text-align: right;
+      }
+
+      .customer-email,
+      .contact-address {
+        max-width: none;
+        white-space: normal;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body data-auth-guard="admin">
+  <!-- Mobile Top Bar -->
+  <header class="mobile-topbar">
+    <div class="mobile-topbar-left">
+      <button type="button" class="icon-btn" id="open-sidebar-btn" aria-label="Open navigation">
+        <i data-lucide="menu" aria-hidden="true"></i>
+      </button>
+      <img src="../assets/muffiness-logo.png" alt="BLAGSH logo" width="30" height="30">
+      <span class="mobile-topbar-title">BLAGSH</span>
+    </div>
+    <button type="button" class="icon-btn is-primary" id="mobile-add-btn" aria-label="Add customer">
+      <i data-lucide="user-plus" aria-hidden="true"></i>
+    </button>
+  </header>
+
+  <div class="sidebar-backdrop" id="sidebar-backdrop" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- Left Sidebar -->
+    <aside class="sidebar" id="sidebar" aria-label="Admin navigation">
+      <div>
+        <a href="dashboard.html" class="sidebar-brand">
+          <img src="../assets/muffiness-logo.png" alt="BLAGSH logo" width="34" height="34">
+          <span class="sidebar-brand-text">
+            <span class="sidebar-wordmark">BLAGSH</span>
+            <span class="sidebar-role">Admin</span>
+          </span>
+        </a>
+
+        <nav class="sidebar-nav">
+          <a href="dashboard.html" class="nav-link">
+            <i data-lucide="layout-dashboard" aria-hidden="true"></i>
+            <span>Dashboard</span>
+          </a>
+          <a href="add_products.html" class="nav-link">
+            <i data-lucide="package" aria-hidden="true"></i>
+            <span>Products</span>
+          </a>
+          <a href="manage_customer.html" class="nav-link is-active" aria-current="page">
+            <i data-lucide="users" aria-hidden="true"></i>
+            <span>Customers</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <a href="../client/home.html" class="nav-link" data-view-shop>
+          <i data-lucide="store" aria-hidden="true"></i>
+          <span>View shop</span>
+        </a>
+        <a href="../login.html" class="nav-link" data-admin-signout>
+          <i data-lucide="log-out" aria-hidden="true"></i>
+          <span>Sign out</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Customers Content -->
+    <main class="main-area">
+      <div class="content-container">
+        <header class="page-header">
+          <div>
+            <h1 class="page-title">Customers</h1>
+            <p class="page-subtitle">Add, update, or remove customer accounts and saved checkout details.</p>
+          </div>
+
+          <button type="button" class="primary-action-btn" id="open-add-btn">
+            <i data-lucide="user-plus" aria-hidden="true"></i>
+            <span>Add customer</span>
+          </button>
+        </header>
+
+        <!-- Summary Strip -->
+        <section class="summary-strip" aria-label="Customer summary">
+          <div class="summary-cell">
+            <span class="summary-label">Total customers</span>
+            <span class="summary-value" id="stat-total">0</span>
+            <span class="summary-meta">Registered customer accounts</span>
+          </div>
+
+          <div class="summary-cell">
+            <span class="summary-label">
+              <span>With orders</span>
+              <span class="summary-dot" id="stat-buyers-dot" aria-hidden="true" hidden></span>
+            </span>
+            <span class="summary-value" id="stat-buyers">0</span>
+            <span class="summary-meta">Placed at least one order</span>
+          </div>
+
+          <div class="summary-cell">
+            <span class="summary-label">Saved defaults</span>
+            <span class="summary-value" id="stat-defaults">0</span>
+            <span class="summary-meta">Phone or address on file</span>
+          </div>
+        </section>
+
+        <!-- Customers Table Surface -->
+        <section class="table-surface" aria-label="Customer directory">
+          <div class="table-toolbar">
+            <div class="filter-tabs" role="tablist" aria-label="Filter customers">
+              <button type="button" class="tab-btn is-active" role="tab" aria-selected="true" data-filter="all">
+                <span>All</span>
+                <span class="tab-count" data-count="all">0</span>
+              </button>
+              <button type="button" class="tab-btn" role="tab" aria-selected="false" data-filter="ordered">
+                <span>With orders</span>
+                <span class="tab-count" data-count="ordered">0</span>
+              </button>
+              <button type="button" class="tab-btn" role="tab" aria-selected="false" data-filter="new">
+                <span>No orders yet</span>
+                <span class="tab-count" data-count="new">0</span>
+              </button>
+            </div>
+
+            <div class="toolbar-filters">
+              <div class="search-shell">
+                <i data-lucide="search" aria-hidden="true"></i>
+                <input
+                  type="search"
+                  class="search-input"
+                  id="customer-search"
+                  placeholder="Search name, email, phone..."
+                  aria-label="Search customers"
+                >
+              </div>
+
+              <select class="filter-select" id="sort-select" aria-label="Sort customers">
+                <option value="newest">Newest</option>
+                <option value="name">Name: A to Z</option>
+                <option value="orders">Most orders</option>
+                <option value="spent">Highest spent</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="customers-table" id="customers-table">
+              <thead>
+                <tr>
+                  <th>Customer</th>
+                  <th>Contact &amp; address</th>
+                  <th class="is-right">Orders</th>
+                  <th>Joined</th>
+                  <th class="is-right"><span class="sr-only">Actions</span></th>
+                </tr>
+              </thead>
+              <tbody id="customers-tbody"></tbody>
+            </table>
+          </div>
+
+          <div class="empty-state" id="empty-state" hidden>
+            <span class="empty-icon" aria-hidden="true">
+              <i data-lucide="users"></i>
+            </span>
+            <p class="empty-title" id="empty-title">No customers yet</p>
+            <p class="empty-copy" id="empty-copy">Add a customer account now, or wait for shoppers to register on BLAGSH.</p>
+            <button type="button" class="clear-filters-btn" id="empty-action-btn">Add customer</button>
+          </div>
+
+          <div class="table-footer">
+            <span id="results-count">Showing 0 customers</span>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Slide-Over Add / Edit Customer Drawer -->
+  <div class="drawer-backdrop" id="drawer-backdrop" aria-hidden="true"></div>
+  <aside class="editor-drawer" id="editor-drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" aria-hidden="true">
+    <div class="drawer-header">
+      <h2 class="drawer-title" id="drawer-title">Add customer</h2>
+      <button type="button" class="icon-btn" id="close-drawer-btn" aria-label="Close editor">
+        <i data-lucide="x" aria-hidden="true"></i>
+      </button>
+    </div>
+
+    <form class="drawer-form" id="customer-form" novalidate>
+      <div class="drawer-body">
+        <!-- Activity Strip (visible only when editing) -->
+        <div class="account-stats-strip" id="account-stats-strip" hidden>
+          <div class="account-stat">
+            <span class="account-stat-label">Orders</span>
+            <span class="account-stat-val" id="edit-stat-orders">0</span>
+          </div>
+          <div class="account-stat">
+            <span class="account-stat-label">Total spent</span>
+            <span class="account-stat-val" id="edit-stat-spent">₱0.00</span>
+          </div>
+          <div class="account-stat">
+            <span class="account-stat-label">Reviews</span>
+            <span class="account-stat-val" id="edit-stat-reviews">0</span>
+          </div>
+        </div>
+
+        <!-- Full Name (accounts.name) -->
+        <div class="field-group" id="name-group">
+          <label class="field-label" for="customer-name">Full name</label>
+          <input
+            class="field-input"
+            id="customer-name"
+            name="name"
+            type="text"
+            autocomplete="off"
+            placeholder="Maria Santos"
+            aria-describedby="name-error"
+            required
+          >
+          <p class="field-error" id="name-error" hidden>
+            <i data-lucide="alert-circle" aria-hidden="true"></i>
+            <span></span>
+          </p>
+        </div>
+
+        <!-- Email (accounts.email) -->
+        <div class="field-group" id="email-group">
+          <label class="field-label" for="customer-email">Email address</label>
+          <input
+            class="field-input"
+            id="customer-email"
+            name="email"
+            type="email"
+            inputmode="email"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="customer@example.com"
+            aria-describedby="email-error"
+            required
+          >
+          <p class="field-error" id="email-error" hidden>
+            <i data-lucide="alert-circle" aria-hidden="true"></i>
+            <span></span>
+          </p>
+        </div>
+
+        <!-- Password (accounts.password) -->
+        <div class="field-group" id="password-group">
+          <label class="field-label" for="customer-password">
+            <span id="password-label-text">Password</span>
+            <span class="field-optional" id="password-optional-tag" hidden>Optional</span>
+          </label>
+          <div class="password-shell">
+            <input
+              class="field-input"
+              id="customer-password"
+              name="password"
+              type="password"
+              autocomplete="new-password"
+              placeholder="At least 8 characters"
+              aria-describedby="password-error"
+            >
+            <button
+              type="button"
+              class="password-toggle"
+              id="toggle-password-btn"
+              aria-label="Show password"
+              aria-pressed="false"
+            >
+              <i data-lucide="eye" aria-hidden="true"></i>
+            </button>
+          </div>
+          <span class="field-hint" id="password-hint" hidden>Leave blank to keep their current password.</span>
+          <p class="field-error" id="password-error" hidden>
+            <i data-lucide="alert-circle" aria-hidden="true"></i>
+            <span></span>
+          </p>
+        </div>
+
+        <!-- Phone (accounts.phone) -->
+        <div class="field-group" id="phone-group">
+          <label class="field-label" for="customer-phone">
+            <span>Contact phone</span>
+            <span class="field-optional">Optional</span>
+          </label>
+          <input
+            class="field-input"
+            id="customer-phone"
+            name="phone"
+            type="tel"
+            inputmode="tel"
+            autocomplete="off"
+            placeholder="0917 123 4567"
+            aria-describedby="phone-error"
+          >
+          <p class="field-error" id="phone-error" hidden>
+            <i data-lucide="alert-circle" aria-hidden="true"></i>
+            <span></span>
+          </p>
+        </div>
+
+        <!-- Delivery Address (accounts.address) -->
+        <div class="field-group" id="address-group">
+          <label class="field-label" for="customer-address">
+            <span>Saved delivery address</span>
+            <span class="field-optional">Optional</span>
+          </label>
+          <textarea
+            class="field-textarea"
+            id="customer-address"
+            name="address"
+            rows="3"
+            placeholder="House or unit number, street, barangay, city"
+          ></textarea>
+        </div>
+
+        <!-- Inline 2-Step Delete (Visible only when editing) -->
+        <div class="delete-zone" id="delete-zone" hidden>
+          <button type="button" class="delete-trigger-btn" id="delete-trigger-btn">
+            <i data-lucide="trash-2" aria-hidden="true"></i>
+            <span>Delete customer account</span>
+          </button>
+
+          <div class="delete-confirm-box" id="delete-confirm-box" hidden>
+            <span>Permanently delete this account?</span>
+            <div class="delete-confirm-actions">
+              <button type="button" class="danger-cancel-btn" id="delete-cancel-btn">Cancel</button>
+              <button type="button" class="danger-btn" id="delete-confirm-btn">Delete</button>
+            </div>
+          </div>
+
+          <p class="delete-locked-note" id="delete-locked-note" hidden>
+            <i data-lucide="info" aria-hidden="true"></i>
+            <span>Accounts with past orders cannot be deleted so order history stays intact. You can still edit their details or reset their password.</span>
+          </p>
+        </div>
+      </div>
+
+      <div class="drawer-footer">
+        <button type="button" class="secondary-btn" id="cancel-drawer-btn">Cancel</button>
+        <button type="submit" class="drawer-submit-btn" id="save-customer-btn">Add customer</button>
+      </div>
+    </form>
+  </aside>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <i data-lucide="check-circle-2" aria-hidden="true"></i>
+    <span id="toast-message"></span>
+  </div>
+
+  <script src="../assets/auth.js?v=2"></script>
+  <script src="../assets/modal.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const API_CONFIG = {
+        list: '/api/admin/customers',
+        create: '/api/admin/customers',
+        update: (id) => '/api/admin/customers/' + id,
+        remove: (id) => '/api/admin/customers/' + id
+      };
+
+      const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+      const PHONE_REGEX = /^[+\d][\d\s\-()]{6,18}$/;
+
+      let customers = [];
+      let activeFilter = 'all';
+      let searchQuery = '';
+      let activeSort = 'newest';
+      let editingCustomerId = null;
+
+      function refreshIcons() {
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons({
+            attrs: {
+              'stroke-width': 1.8,
+              'stroke-linecap': 'round',
+              'stroke-linejoin': 'round'
+            }
+          });
+        }
+      }
+
+      const pesoFormatter = new Intl.NumberFormat('en-PH', {
+        style: 'currency',
+        currency: 'PHP',
+        minimumFractionDigits: 2
+      });
+
+      function formatCurrency(val) {
+        return pesoFormatter.format(Number(val || 0));
+      }
+
+      function formatShortDate(raw) {
+        if (!raw) return 'Today';
+        const d = new Date(String(raw).replace(' ', 'T'));
+        if (Number.isNaN(d.getTime())) return raw;
+        return d.toLocaleDateString('en-US', {
+          month: 'short',
+          day: 'numeric',
+          year: 'numeric'
+        });
+      }
+
+      function getInitials(name) {
+        const parts = String(name || '?').trim().split(/\s+/).filter(Boolean);
+        if (parts.length === 0) return '?';
+        if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+        return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      // Toast
+      const toastEl = document.getElementById('toast');
+      const toastMsg = document.getElementById('toast-message');
+      let toastTimer = null;
+
+      function showToast(msg, isError) {
+        const iconHost = toastEl.querySelector('svg, i');
+        if (iconHost) {
+          const fresh = document.createElement('i');
+          fresh.setAttribute('data-lucide', isError ? 'alert-circle' : 'check-circle-2');
+          fresh.setAttribute('aria-hidden', 'true');
+          iconHost.replaceWith(fresh);
+          refreshIcons();
+        }
+        toastEl.classList.toggle('is-error', Boolean(isError));
+        toastMsg.textContent = msg;
+        toastEl.classList.add('is-visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('is-visible'), 3000);
+      }
+
+      // Mobile Sidebar
+      const sidebar = document.getElementById('sidebar');
+      const sidebarBackdrop = document.getElementById('sidebar-backdrop');
+      document.getElementById('open-sidebar-btn').addEventListener('click', () => {
+        sidebar.classList.add('is-open');
+        sidebarBackdrop.classList.add('is-open');
+      });
+      sidebarBackdrop.addEventListener('click', () => {
+        sidebar.classList.remove('is-open');
+        sidebarBackdrop.classList.remove('is-open');
+      });
+
+      // Summary Strip & Filter Tab Counts
+      function renderSummary() {
+        const total = customers.length;
+        const buyers = customers.filter((c) => Number(c.order_count || 0) > 0).length;
+        const noOrders = total - buyers;
+        const withDefaults = customers.filter((c) => Boolean((c.phone || '').trim() || (c.address || '').trim())).length;
+
+        document.getElementById('stat-total').textContent = String(total);
+        document.getElementById('stat-buyers').textContent = String(buyers);
+        document.getElementById('stat-buyers-dot').hidden = buyers === 0;
+        document.getElementById('stat-defaults').textContent = String(withDefaults);
+
+        document.querySelector('[data-count="all"]').textContent = String(total);
+        document.querySelector('[data-count="ordered"]').textContent = String(buyers);
+        document.querySelector('[data-count="new"]').textContent = String(noOrders);
+      }
+
+      // Filter, Search & Sort
+      const tbody = document.getElementById('customers-tbody');
+      const customersTable = document.getElementById('customers-table');
+      const emptyState = document.getElementById('empty-state');
+      const emptyTitle = document.getElementById('empty-title');
+      const emptyCopy = document.getElementById('empty-copy');
+      const emptyActionBtn = document.getElementById('empty-action-btn');
+      const resultsCount = document.getElementById('results-count');
+
+      function getFilteredCustomers() {
+        const q = searchQuery.trim().toLowerCase();
+        const list = customers.filter((c) => {
+          const orders = Number(c.order_count || 0);
+          if (activeFilter === 'ordered' && orders === 0) return false;
+          if (activeFilter === 'new' && orders > 0) return false;
+          if (q) {
+            const hay = [
+              c.name,
+              c.email,
+              c.phone || '',
+              c.address || ''
+            ].join(' ').toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        list.sort((a, b) => {
+          if (activeSort === 'name') return String(a.name).localeCompare(String(b.name));
+          if (activeSort === 'orders') return Number(b.order_count || 0) - Number(a.order_count || 0);
+          if (activeSort === 'spent') return Number(b.total_spent || 0) - Number(a.total_spent || 0);
+          return Number(b.account_id) - Number(a.account_id);
+        });
+
+        return list;
+      }
+
+      function renderTable() {
+        const filtered = getFilteredCustomers();
+        resultsCount.textContent =
+          'Showing ' + filtered.length + ' of ' + customers.length + ' ' +
+          (customers.length === 1 ? 'customer' : 'customers');
+
+        if (filtered.length === 0) {
+          tbody.innerHTML = '';
+          customersTable.hidden = true;
+          emptyState.hidden = false;
+
+          if (customers.length === 0) {
+            emptyTitle.textContent = 'No customers yet';
+            emptyCopy.textContent = 'Add a customer account now, or wait for shoppers to register on BLAGSH.';
+            emptyActionBtn.textContent = 'Add customer';
+            emptyActionBtn.dataset.mode = 'add';
+          } else {
+            emptyTitle.textContent = 'No matching customers';
+            emptyCopy.textContent = 'Try another tab or search term to find the account you are looking for.';
+            emptyActionBtn.textContent = 'Clear filters';
+            emptyActionBtn.dataset.mode = 'clear';
+          }
+          refreshIcons();
+          return;
+        }
+
+        customersTable.hidden = false;
+        emptyState.hidden = true;
+
+        tbody.innerHTML = filtered.map((c) => {
+          const orderCount = Number(c.order_count || 0);
+          const spent = Number(c.total_spent || 0);
+          const hasPhone = Boolean((c.phone || '').trim());
+          const hasAddress = Boolean((c.address || '').trim());
+
+          return (
+            '<tr data-id="' + c.account_id + '">' +
+              '<td class="col-customer">' +
+                '<div class="customer-cell">' +
+                  '<span class="customer-avatar" aria-hidden="true">' + escapeHtml(getInitials(c.name)) + '</span>' +
+                  '<div class="customer-meta">' +
+                    '<span class="customer-name">' + escapeHtml(c.name) + '</span>' +
+                    '<span class="customer-email">' + escapeHtml(c.email) + '</span>' +
+                  '</div>' +
+                '</div>' +
+              '</td>' +
+              '<td class="col-contact">' +
+                '<div class="contact-stack">' +
+                  (hasPhone
+                    ? '<span class="contact-phone">' + escapeHtml(c.phone) + '</span>'
+                    : '<span class="contact-empty">No phone saved</span>') +
+                  (hasAddress
+                    ? '<span class="contact-address" title="' + escapeHtml(c.address) + '">' + escapeHtml(c.address) + '</span>'
+                    : '<span class="contact-address">No address saved</span>') +
+                '</div>' +
+              '</td>' +
+              '<td class="col-orders is-right">' +
+                '<span class="orders-count">' + orderCount + (orderCount === 1 ? ' order' : ' orders') + '</span>' +
+                '<span class="orders-spent">' + formatCurrency(spent) + '</span>' +
+              '</td>' +
+              '<td class="col-joined date-cell">' + escapeHtml(formatShortDate(c.created_at)) + '</td>' +
+              '<td class="col-action is-right">' +
+                '<button type="button" class="edit-btn" data-edit-id="' + c.account_id + '">' +
+                  '<i data-lucide="pencil" aria-hidden="true"></i>' +
+                  '<span>Edit</span>' +
+                '</button>' +
+              '</td>' +
+            '</tr>'
+          );
+        }).join('');
+
+        refreshIcons();
+      }
+
+      tbody.addEventListener('click', (event) => {
+        const editBtn = event.target.closest('[data-edit-id]');
+        if (editBtn) {
+          openEditorDrawer(Number(editBtn.dataset.editId));
+        }
+      });
+
+      // Slide-Over Editor Drawer
+      const editorDrawer = document.getElementById('editor-drawer');
+      const drawerBackdrop = document.getElementById('drawer-backdrop');
+      const drawerTitle = document.getElementById('drawer-title');
+      const customerForm = document.getElementById('customer-form');
+
+      const statsStrip = document.getElementById('account-stats-strip');
+      const editStatOrders = document.getElementById('edit-stat-orders');
+      const editStatSpent = document.getElementById('edit-stat-spent');
+      const editStatReviews = document.getElementById('edit-stat-reviews');
+
+      const nameInput = document.getElementById('customer-name');
+      const emailInput = document.getElementById('customer-email');
+      const passwordInput = document.getElementById('customer-password');
+      const phoneInput = document.getElementById('customer-phone');
+      const addressInput = document.getElementById('customer-address');
+      const saveBtn = document.getElementById('save-customer-btn');
+
+      const passwordLabelText = document.getElementById('password-label-text');
+      const passwordOptionalTag = document.getElementById('password-optional-tag');
+      const passwordHint = document.getElementById('password-hint');
+      const togglePasswordBtn = document.getElementById('toggle-password-btn');
+
+      const nameGroup = document.getElementById('name-group');
+      const nameError = document.getElementById('name-error');
+      const emailGroup = document.getElementById('email-group');
+      const emailError = document.getElementById('email-error');
+      const passwordGroup = document.getElementById('password-group');
+      const passwordError = document.getElementById('password-error');
+      const phoneGroup = document.getElementById('phone-group');
+      const phoneError = document.getElementById('phone-error');
+
+      const deleteZone = document.getElementById('delete-zone');
+      const deleteTriggerBtn = document.getElementById('delete-trigger-btn');
+      const deleteConfirmBox = document.getElementById('delete-confirm-box');
+      const deleteCancelBtn = document.getElementById('delete-cancel-btn');
+      const deleteConfirmBtn = document.getElementById('delete-confirm-btn');
+      const deleteLockedNote = document.getElementById('delete-locked-note');
+
+      function setFieldError(group, errorEl, msg) {
+        group.classList.add('has-error');
+        errorEl.querySelector('span').textContent = msg;
+        errorEl.hidden = false;
+        const input = group.querySelector('input, textarea');
+        if (input) input.setAttribute('aria-invalid', 'true');
+      }
+
+      function clearFieldError(group, errorEl) {
+        group.classList.remove('has-error');
+        errorEl.hidden = true;
+        const input = group.querySelector('input, textarea');
+        if (input) input.removeAttribute('aria-invalid');
+      }
+
+      function resetAllErrors() {
+        clearFieldError(nameGroup, nameError);
+        clearFieldError(emailGroup, emailError);
+        clearFieldError(passwordGroup, passwordError);
+        clearFieldError(phoneGroup, phoneError);
+      }
+
+      nameInput.addEventListener('input', () => clearFieldError(nameGroup, nameError));
+      emailInput.addEventListener('input', () => clearFieldError(emailGroup, emailError));
+      passwordInput.addEventListener('input', () => clearFieldError(passwordGroup, passwordError));
+      phoneInput.addEventListener('input', () => clearFieldError(phoneGroup, phoneError));
+
+      togglePasswordBtn.addEventListener('click', () => {
+        const show = passwordInput.type === 'password';
+        passwordInput.type = show ? 'text' : 'password';
+        togglePasswordBtn.setAttribute('aria-pressed', String(show));
+        togglePasswordBtn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+        togglePasswordBtn.innerHTML = show
+          ? '<i data-lucide="eye-off" aria-hidden="true"></i>'
+          : '<i data-lucide="eye" aria-hidden="true"></i>';
+        refreshIcons();
+      });
+
+      function openEditorDrawer(customerId) {
+        toastEl.classList.remove('is-visible');
+        resetAllErrors();
+        passwordInput.type = 'password';
+        togglePasswordBtn.setAttribute('aria-pressed', 'false');
+        togglePasswordBtn.setAttribute('aria-label', 'Show password');
+        togglePasswordBtn.innerHTML = '<i data-lucide="eye" aria-hidden="true"></i>';
+
+        deleteConfirmBox.hidden = true;
+
+        if (customerId) {
+          const customer = customers.find((c) => Number(c.account_id) === Number(customerId));
+          if (!customer) return;
+          editingCustomerId = Number(customer.account_id);
+          drawerTitle.textContent = 'Edit customer';
+          saveBtn.textContent = 'Save changes';
+
+          statsStrip.hidden = false;
+          editStatOrders.textContent = String(Number(customer.order_count || 0));
+          editStatSpent.textContent = formatCurrency(customer.total_spent || 0);
+          editStatReviews.textContent = String(Number(customer.review_count || 0));
+
+          nameInput.value = customer.name || '';
+          emailInput.value = customer.email || '';
+          passwordInput.value = '';
+          passwordInput.required = false;
+          passwordInput.placeholder = 'Leave blank to keep current password';
+          passwordLabelText.textContent = 'New password';
+          passwordOptionalTag.hidden = false;
+          passwordHint.hidden = false;
+
+          phoneInput.value = customer.phone || '';
+          addressInput.value = customer.address || '';
+
+          deleteZone.hidden = false;
+          const hasOrders = Number(customer.order_count || 0) > 0;
+          deleteTriggerBtn.hidden = hasOrders;
+          deleteLockedNote.hidden = !hasOrders;
+        } else {
+          editingCustomerId = null;
+          drawerTitle.textContent = 'Add customer';
+          saveBtn.textContent = 'Add customer';
+          customerForm.reset();
+
+          statsStrip.hidden = true;
+          passwordInput.required = true;
+          passwordInput.placeholder = 'At least 8 characters';
+          passwordLabelText.textContent = 'Password';
+          passwordOptionalTag.hidden = true;
+          passwordHint.hidden = true;
+
+          deleteZone.hidden = true;
+          deleteTriggerBtn.hidden = false;
+          deleteLockedNote.hidden = true;
+        }
+
+        editorDrawer.classList.add('is-open');
+        drawerBackdrop.classList.add('is-open');
+        editorDrawer.setAttribute('aria-hidden', 'false');
+        refreshIcons();
+        nameInput.focus();
+      }
+
+      function closeEditorDrawer() {
+        editingCustomerId = null;
+        editorDrawer.classList.remove('is-open');
+        drawerBackdrop.classList.remove('is-open');
+        editorDrawer.setAttribute('aria-hidden', 'true');
+      }
+
+      document.getElementById('open-add-btn').addEventListener('click', () => openEditorDrawer(null));
+      document.getElementById('mobile-add-btn').addEventListener('click', () => openEditorDrawer(null));
+      document.getElementById('close-drawer-btn').addEventListener('click', closeEditorDrawer);
+      document.getElementById('cancel-drawer-btn').addEventListener('click', closeEditorDrawer);
+      drawerBackdrop.addEventListener('click', closeEditorDrawer);
+
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+          closeEditorDrawer();
+          sidebar.classList.remove('is-open');
+          sidebarBackdrop.classList.remove('is-open');
+        }
+      });
+
+      // Semantic Danger Modal Delete
+      deleteTriggerBtn.addEventListener('click', async () => {
+        if (!editingCustomerId) return;
+        const targetId = editingCustomerId;
+        const target = customers.find((c) => Number(c.account_id) === targetId);
+        if (!target) return;
+
+        const revCount = Number(target.review_count || 0);
+        const revSentence = revCount > 0
+          ? 'This permanently removes their account and ' + revCount + ' ' + (revCount === 1 ? 'review' : 'reviews') + '. This cannot be undone.'
+          : 'This permanently removes this customer account from BLAGSH. This cannot be undone.';
+
+        const confirmed = window.BLAGSH_MODAL
+          ? await window.BLAGSH_MODAL.confirm({
+              tone: 'danger',
+              icon: 'trash-2',
+              title: 'Delete ' + target.name + '?',
+              message: revSentence,
+              detail: target.email + (target.phone ? ' · ' + target.phone : ''),
+              confirmText: 'Delete account',
+              cancelText: 'Cancel'
+            })
+          : true;
+
+        if (!confirmed) return;
+
+        deleteTriggerBtn.disabled = true;
+        try {
+          const res = await fetch(API_CONFIG.remove(targetId), {
+            method: 'DELETE',
+            credentials: 'same-origin'
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            throw new Error(data.error || 'Could not delete customer account.');
+          }
+
+          await loadCustomers();
+          closeEditorDrawer();
+          showToast('Deleted ' + target.name + '.');
+        } catch (err) {
+          showToast((err && err.message) || 'Could not delete customer account.', true);
+        } finally {
+          deleteTriggerBtn.disabled = false;
+        }
+      });
+
+      // Save Add / Edit Form
+      customerForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        resetAllErrors();
+
+        const name = nameInput.value.trim();
+        const email = emailInput.value.trim();
+        const password = passwordInput.value;
+        const phone = phoneInput.value.trim();
+        const address = addressInput.value.trim();
+
+        let isValid = true;
+
+        if (!name || name.length < 2) {
+          setFieldError(nameGroup, nameError, 'Enter the customer full name (at least 2 characters).');
+          isValid = false;
+        }
+
+        if (!email || !EMAIL_REGEX.test(email)) {
+          setFieldError(emailGroup, emailError, 'Enter a valid email address.');
+          isValid = false;
+        }
+
+        if (!editingCustomerId) {
+          if (!password || password.length < 8) {
+            setFieldError(passwordGroup, passwordError, 'Password must be at least 8 characters.');
+            isValid = false;
+          }
+        } else if (password && password.length < 8) {
+          setFieldError(passwordGroup, passwordError, 'New password must be at least 8 characters.');
+          isValid = false;
+        }
+
+        if (phone && !PHONE_REGEX.test(phone)) {
+          setFieldError(phoneGroup, phoneError, 'Enter a valid phone number or leave it blank.');
+          isValid = false;
+        }
+
+        if (!isValid) {
+          const firstInvalid = customerForm.querySelector('[aria-invalid="true"]');
+          if (firstInvalid) firstInvalid.focus();
+          return;
+        }
+
+        if (editingCustomerId && password && window.BLAGSH_MODAL) {
+          const confirmed = await window.BLAGSH_MODAL.confirm({
+            tone: 'warning',
+            icon: 'key-round',
+            title: 'Reset password for ' + name + '?',
+            message: 'Saving will immediately replace this customer\'s current password. Make sure to share the new password with them.',
+            detail: email,
+            confirmText: 'Reset & save',
+            cancelText: 'Cancel'
+          });
+          if (!confirmed) return;
+        }
+
+        saveBtn.disabled = true;
+
+        const payload = {
+          name,
+          email,
+          phone: phone || null,
+          address: address || null
+        };
+        if (password) {
+          payload.password = password;
+        }
+
+        try {
+          const isEditing = Boolean(editingCustomerId);
+          const url = isEditing ? API_CONFIG.update(editingCustomerId) : API_CONFIG.create;
+          const method = isEditing ? 'PUT' : 'POST';
+
+          const response = await fetch(url, {
+            method,
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'same-origin',
+            body: JSON.stringify(payload)
+          });
+
+          const data = await response.json().catch(() => ({}));
+          if (!response.ok) {
+            if (response.status === 409) {
+              setFieldError(emailGroup, emailError, data.error || 'This email is already in use.');
+              emailInput.focus();
+            } else {
+              showToast(data.error || 'Could not save customer account.', true);
+            }
+            return;
+          }
+
+          await loadCustomers();
+          closeEditorDrawer();
+          showToast(isEditing ? 'Updated ' + name + '.' : 'Added ' + name + '.');
+        } catch (err) {
+          showToast('Could not save customer. Please try again.', true);
+        } finally {
+          saveBtn.disabled = false;
+        }
+      });
+
+      // Controls
+      const tabButtons = Array.from(document.querySelectorAll('.tab-btn'));
+      const searchInput = document.getElementById('customer-search');
+      const sortSelect = document.getElementById('sort-select');
+
+      tabButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeFilter = btn.dataset.filter;
+          tabButtons.forEach((t) => {
+            const active = t === btn;
+            t.classList.toggle('is-active', active);
+            t.setAttribute('aria-selected', String(active));
+          });
+          renderTable();
+        });
+      });
+
+      searchInput.addEventListener('input', () => {
+        searchQuery = searchInput.value;
+        renderTable();
+      });
+
+      sortSelect.addEventListener('change', () => {
+        activeSort = sortSelect.value;
+        renderTable();
+      });
+
+      emptyActionBtn.addEventListener('click', () => {
+        if (emptyActionBtn.dataset.mode === 'add') {
+          openEditorDrawer(null);
+          return;
+        }
+        activeFilter = 'all';
+        searchQuery = '';
+        searchInput.value = '';
+        tabButtons.forEach((t) => {
+          const active = t.dataset.filter === 'all';
+          t.classList.toggle('is-active', active);
+          t.setAttribute('aria-selected', String(active));
+        });
+        renderTable();
+      });
+
+      // Load Customers
+      async function loadCustomers() {
+        if (window.location.protocol !== 'file:' && window.BLAGSH_AUTH) {
+          const account = await window.BLAGSH_AUTH.ready;
+          if (!account || account.role !== 'admin') return;
+        }
+        try {
+          if (window.location.protocol === 'file:') return;
+          const res = await fetch(API_CONFIG.list, { credentials: 'same-origin' });
+          if (!res.ok) throw new Error('Failed to load customers');
+          const data = await res.json();
+          customers = Array.isArray(data) ? data : [];
+        } catch (err) {
+          showToast('Unable to load customers right now.', true);
+        } finally {
+          renderSummary();
+          renderTable();
+        }
+      }
+
+      refreshIcons();
+      loadCustomers();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,2058 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="BLAGSH admin dashboard for tracking revenue, pending batches, and managing customer orders.">
+  <meta name="theme-color" content="#F7F4ED">
+  <title>Dashboard | BLAGSH Admin</title>
+  <link rel="icon" type="image/png" href="../assets/muffiness-logo.png">
+
+  <!-- Google Fonts: Bricolage Grotesque (Brand/Page Title) + Figtree (UI & Tabular Data) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Lucide Icons (Rounded stroke geometry) -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    :root {
+      /* BLAGSH Botanical Bakery Tokens */
+      --bg-paper: #F7F4ED;
+      --bg-sidebar: #EFECE3;
+      --surface-elevated: #FCFBF7;
+      --surface-hover: #F2EFE7;
+      --surface-active: #E3ECD9;
+
+      --ink-primary: #1C291B;
+      --ink-secondary: #4D5B4A;
+      --ink-muted: #6C7968;
+      --ink-inverse: #FCFBF7;
+
+      --brand-forest: #2A4028;
+      --brand-forest-hover: #1E301C;
+      --brand-sage: #758A6B;
+      --brand-pistachio: #B6D4A1;
+
+      --border-hairline: rgba(28, 41, 27, 0.11);
+      --border-strong: rgba(28, 41, 27, 0.22);
+      --focus-ring: rgba(42, 64, 40, 0.16);
+
+      /* Semantic Status Palette */
+      --status-pending-bg: #FAF0E4;
+      --status-pending-ink: #8C4E1F;
+      --status-pending-border: rgba(140, 78, 31, 0.24);
+
+      --status-confirmed-bg: #EBF1E5;
+      --status-confirmed-ink: #35542E;
+      --status-confirmed-border: rgba(53, 84, 46, 0.24);
+
+      --status-completed-bg: #E1EFE4;
+      --status-completed-ink: #1F512B;
+      --status-completed-border: rgba(31, 81, 43, 0.26);
+
+      --status-cancelled-bg: #F9ECEA;
+      --status-cancelled-ink: #8F3124;
+      --status-cancelled-border: rgba(143, 49, 36, 0.24);
+
+      --font-display: 'Bricolage Grotesque', system-ui, -apple-system, sans-serif;
+      --font-sans: 'Figtree', system-ui, -apple-system, sans-serif;
+
+      --sidebar-width: 236px;
+      --radius-sm: 8px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    ::selection {
+      background-color: #D5E6C7;
+      color: var(--ink-primary);
+    }
+
+    html {
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      font-variant-numeric: tabular-nums;
+      background-color: var(--bg-paper);
+      color: var(--ink-primary);
+      line-height: 1.5;
+      min-height: 100dvh;
+      caret-color: var(--brand-forest);
+    }
+
+    .lucide {
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 1.8;
+      flex-shrink: 0;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--brand-forest);
+      outline-offset: 2px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* =========================================
+       App Shell
+       ========================================= */
+    .app-shell {
+      display: grid;
+      grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+      min-height: 100dvh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100dvh;
+      background-color: var(--bg-sidebar);
+      border-right: 1px solid var(--border-hairline);
+      padding: 22px 14px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      z-index: 40;
+    }
+
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 10px 20px;
+    }
+
+    .sidebar-brand img {
+      width: 34px;
+      height: 34px;
+      object-fit: contain;
+    }
+
+    .sidebar-brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.1;
+    }
+
+    .sidebar-wordmark {
+      font-family: var(--font-display);
+      font-size: 1.125rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--ink-primary);
+    }
+
+    .sidebar-role {
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .sidebar-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: var(--radius-md);
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      transition: background-color 0.16s ease, color 0.16s ease;
+    }
+
+    .nav-link .lucide {
+      width: 17px;
+      height: 17px;
+      color: var(--ink-muted);
+      transition: color 0.16s ease;
+    }
+
+    .nav-link:hover {
+      background-color: rgba(28, 41, 27, 0.05);
+      color: var(--ink-primary);
+    }
+
+    .nav-link:hover .lucide {
+      color: var(--ink-primary);
+    }
+
+    .nav-link.is-active {
+      background-color: var(--surface-active);
+      color: var(--ink-primary);
+      font-weight: 600;
+    }
+
+    .nav-link.is-active .lucide {
+      color: var(--brand-forest);
+    }
+
+    .sidebar-footer {
+      padding-top: 14px;
+      border-top: 1px solid var(--border-hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    /* Mobile Header Bar (Hidden on desktop) */
+    .mobile-topbar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background-color: var(--bg-sidebar);
+      border-bottom: 1px solid var(--border-hairline);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .mobile-topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .mobile-topbar img {
+      width: 30px;
+      height: 30px;
+      object-fit: contain;
+    }
+
+    .mobile-topbar-title {
+      font-family: var(--font-display);
+      font-size: 1.0625rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-hairline);
+      background-color: var(--surface-elevated);
+      color: var(--ink-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.16s ease, border-color 0.16s ease;
+    }
+
+    .icon-btn:hover {
+      background-color: #FFFFFF;
+      border-color: var(--border-strong);
+    }
+
+    .icon-btn .lucide {
+      width: 17px;
+      height: 17px;
+    }
+
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background-color: rgba(20, 31, 19, 0.36);
+      z-index: 35;
+    }
+
+    .sidebar-backdrop.is-open {
+      display: block;
+    }
+
+    /* =========================================
+       Main Content Area
+       ========================================= */
+    .main-area {
+      padding: 28px 36px 48px;
+      min-width: 0;
+    }
+
+    .content-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* Page Header */
+    .page-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .page-title {
+      font-family: var(--font-display);
+      font-size: 1.625rem;
+      font-weight: 600;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+      color: var(--ink-primary);
+    }
+
+    .page-subtitle {
+      font-size: 0.875rem;
+      color: var(--ink-secondary);
+      margin-top: 4px;
+    }
+
+    .refresh-btn {
+      height: 36px;
+      padding: 0 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-hairline);
+      background-color: var(--surface-elevated);
+      color: var(--ink-primary);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      transition: background-color 0.16s ease, border-color 0.16s ease;
+    }
+
+    .refresh-btn:hover {
+      background-color: #FFFFFF;
+      border-color: var(--border-strong);
+    }
+
+    .refresh-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .refresh-btn .lucide {
+      width: 15px;
+      height: 15px;
+      color: var(--ink-secondary);
+    }
+
+    .refresh-btn.is-spinning .lucide {
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* =========================================
+       Unified KPI Strip (Hairline-Divided, No Box Clutter)
+       ========================================= */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      background-color: var(--surface-elevated);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .kpi-cell {
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      border-right: 1px solid var(--border-hairline);
+    }
+
+    .kpi-cell:last-child {
+      border-right: 0;
+    }
+
+    .kpi-label {
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .kpi-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background-color: var(--status-pending-ink);
+      display: inline-block;
+    }
+
+    .kpi-dot[hidden] {
+      display: none;
+    }
+
+    .kpi-value {
+      font-size: 1.625rem;
+      font-weight: 600;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+      color: var(--ink-primary);
+    }
+
+    .kpi-meta {
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+    }
+
+    /* =========================================
+       Orders Section & Controls
+       ========================================= */
+    .orders-surface {
+      background-color: var(--surface-elevated);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .orders-toolbar {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px 16px;
+    }
+
+    /* Status Filter Tabs */
+    .status-tabs {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .status-tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab-btn {
+      height: 32px;
+      padding: 0 11px;
+      border: 0;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--ink-secondary);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      background-color: var(--surface-hover);
+      color: var(--ink-primary);
+    }
+
+    .tab-btn.is-active {
+      background-color: var(--brand-forest);
+      color: var(--ink-inverse);
+    }
+
+    .tab-count {
+      font-size: 0.75rem;
+      opacity: 0.78;
+    }
+
+    /* Search & Fulfillment Filter */
+    .toolbar-filters {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .search-shell {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-shell .lucide {
+      position: absolute;
+      left: 10px;
+      width: 15px;
+      height: 15px;
+      color: var(--ink-muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      height: 34px;
+      width: 224px;
+      padding: 0 12px 0 32px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-hairline);
+      background-color: var(--bg-paper);
+      color: var(--ink-primary);
+      font-size: 0.8125rem;
+      transition: border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .search-input::placeholder {
+      color: #828E7E;
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--brand-forest);
+      background-color: #FFFFFF;
+      box-shadow: 0 0 0 3px var(--focus-ring);
+    }
+
+    .filter-select {
+      height: 34px;
+      padding: 0 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-hairline);
+      background-color: var(--bg-paper);
+      color: var(--ink-primary);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 0.16s ease, background-color 0.16s ease;
+    }
+
+    .filter-select:hover {
+      border-color: var(--border-strong);
+      background-color: #FFFFFF;
+    }
+
+    .filter-select:focus {
+      outline: none;
+      border-color: var(--brand-forest);
+      box-shadow: 0 0 0 3px var(--focus-ring);
+    }
+
+    /* Data Table */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .orders-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.875rem;
+    }
+
+    .orders-table thead th {
+      padding: 11px 16px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      background-color: rgba(239, 236, 227, 0.55);
+      border-bottom: 1px solid var(--border-hairline);
+      white-space: nowrap;
+    }
+
+    .orders-table thead th.is-right,
+    .orders-table tbody td.is-right {
+      text-align: right;
+    }
+
+    .orders-table tbody tr {
+      border-bottom: 1px solid var(--border-hairline);
+      transition: background-color 0.14s ease;
+    }
+
+    .orders-table tbody tr:last-child {
+      border-bottom: 0;
+    }
+
+    .orders-table tbody tr:hover {
+      background-color: rgba(239, 236, 227, 0.45);
+    }
+
+    .orders-table tbody td {
+      padding: 14px 16px;
+      vertical-align: middle;
+    }
+
+    .order-id {
+      font-weight: 600;
+      color: var(--ink-primary);
+      display: block;
+    }
+
+    .cell-sub {
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+      display: block;
+      margin-top: 2px;
+    }
+
+    .customer-name {
+      font-weight: 500;
+      color: var(--ink-primary);
+      display: block;
+    }
+
+    .product-name {
+      font-weight: 500;
+      color: var(--ink-primary);
+      display: block;
+    }
+
+    .fulfillment-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      max-width: 220px;
+    }
+
+    .fulfillment-type {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: var(--ink-primary);
+      text-transform: capitalize;
+    }
+
+    .fulfillment-type .lucide {
+      width: 14px;
+      height: 14px;
+      color: var(--brand-sage);
+    }
+
+    .address-truncate {
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .order-total {
+      font-weight: 600;
+      color: var(--ink-primary);
+      white-space: nowrap;
+    }
+
+    /* Inline Status Select (1-Click Order Management) */
+    .status-select {
+      height: 30px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: filter 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .status-select:focus {
+      outline: none;
+      box-shadow: 0 0 0 3px var(--focus-ring);
+    }
+
+    .status-select[data-status="pending"] {
+      background-color: var(--status-pending-bg);
+      color: var(--status-pending-ink);
+      border-color: var(--status-pending-border);
+    }
+
+    .status-select[data-status="confirmed"] {
+      background-color: var(--status-confirmed-bg);
+      color: var(--status-confirmed-ink);
+      border-color: var(--status-confirmed-border);
+    }
+
+    .status-select[data-status="completed"] {
+      background-color: var(--status-completed-bg);
+      color: var(--status-completed-ink);
+      border-color: var(--status-completed-border);
+    }
+
+    .status-select[data-status="cancelled"] {
+      background-color: var(--status-cancelled-bg);
+      color: var(--status-cancelled-ink);
+      border-color: var(--status-cancelled-border);
+    }
+
+    .row-detail-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: var(--radius-sm);
+      border: 0;
+      background: transparent;
+      color: var(--ink-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .row-detail-btn:hover {
+      background-color: var(--surface-hover);
+      color: var(--ink-primary);
+    }
+
+    .row-detail-btn .lucide {
+      width: 16px;
+      height: 16px;
+    }
+
+    /* Empty & Skeleton States */
+    .empty-state {
+      padding: 48px 24px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .empty-state[hidden] {
+      display: none;
+    }
+
+    .empty-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background-color: var(--surface-hover);
+      color: var(--ink-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 4px;
+    }
+
+    .empty-icon .lucide {
+      width: 20px;
+      height: 20px;
+    }
+
+    .empty-title {
+      font-size: 0.9375rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .empty-copy {
+      font-size: 0.8125rem;
+      color: var(--ink-muted);
+      max-width: 38ch;
+    }
+
+    .clear-filters-btn {
+      margin-top: 6px;
+      height: 34px;
+      padding: 0 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-hairline);
+      background-color: var(--surface-elevated);
+      color: var(--ink-primary);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .clear-filters-btn:hover {
+      border-color: var(--border-strong);
+      background-color: #FFFFFF;
+    }
+
+    /* Table Footer Note */
+    .table-footer {
+      padding: 12px 18px;
+      border-top: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+    }
+
+    .demo-note {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--ink-secondary);
+    }
+
+    .demo-note[hidden] {
+      display: none;
+    }
+
+    .demo-note .lucide {
+      width: 14px;
+      height: 14px;
+      color: var(--brand-sage);
+    }
+
+    /* =========================================
+       Slide-Over Order Detail Drawer
+       ========================================= */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(20, 31, 19, 0.32);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 60;
+    }
+
+    .drawer-backdrop.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .detail-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      height: 100dvh;
+      width: min(420px, 100vw);
+      background-color: var(--surface-elevated);
+      border-left: 1px solid var(--border-hairline);
+      transform: translateX(100%);
+      transition: transform 0.25s var(--ease-out);
+      z-index: 70;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .detail-drawer.is-open {
+      transform: translateX(0);
+    }
+
+    .drawer-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .drawer-title {
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .drawer-body {
+      padding: 22px 24px;
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .detail-section {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .detail-section-title {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+    }
+
+    .detail-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      background-color: var(--bg-paper);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .detail-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 16px;
+      font-size: 0.875rem;
+    }
+
+    .detail-row.is-stacked {
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .detail-key {
+      color: var(--ink-secondary);
+      flex-shrink: 0;
+    }
+
+    .detail-val {
+      color: var(--ink-primary);
+      font-weight: 500;
+      text-align: right;
+    }
+
+    .detail-row.is-stacked .detail-val {
+      text-align: left;
+      line-height: 1.45;
+    }
+
+    .detail-row.is-total {
+      padding-top: 10px;
+      border-top: 1px solid var(--border-hairline);
+      font-weight: 600;
+    }
+
+    .drawer-status-select {
+      width: 100%;
+      height: 40px;
+      padding: 0 34px 0 12px;
+      border-radius: var(--radius-md);
+      font-size: 0.875rem;
+    }
+
+    /* Toast Feedback */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      background-color: var(--ink-primary);
+      color: var(--ink-inverse);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      opacity: 0;
+      transform: translate(-50%, 8px);
+      pointer-events: none;
+      white-space: nowrap;
+      transition: opacity 0.2s ease, transform 0.2s var(--ease-out);
+      z-index: 80;
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    .toast .lucide {
+      width: 15px;
+      height: 15px;
+      color: var(--brand-pistachio);
+    }
+
+    /* =========================================
+       Responsive Breakpoints
+       ========================================= */
+    @media (max-width: 1024px) {
+      .kpi-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .kpi-cell:nth-child(2) {
+        border-right: 0;
+      }
+
+      .kpi-cell:nth-child(1),
+      .kpi-cell:nth-child(2) {
+        border-bottom: 1px solid var(--border-hairline);
+      }
+    }
+
+    @media (max-width: 900px) {
+      .app-shell {
+        grid-template-columns: 1fr;
+      }
+
+      .mobile-topbar {
+        display: flex;
+      }
+
+      .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 260px;
+        transform: translateX(-100%);
+        transition: transform 0.24s var(--ease-out);
+      }
+
+      .sidebar.is-open {
+        transform: translateX(0);
+      }
+
+      .main-area {
+        padding: 20px 16px 36px;
+      }
+
+      .page-header .refresh-btn {
+        display: none;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .page-header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .toolbar-filters {
+        width: 100%;
+      }
+
+      .search-shell {
+        flex: 1;
+        min-width: 160px;
+      }
+
+      .search-input {
+        width: 100%;
+      }
+
+      /* Mobile stacked table rows (zero horizontal scroll overflow) */
+      .orders-table thead {
+        display: none;
+      }
+
+      .orders-table,
+      .orders-table tbody,
+      .orders-table tr,
+      .orders-table td {
+        display: block;
+        width: 100%;
+      }
+
+      .orders-table tbody tr {
+        padding: 14px 16px;
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 8px 12px;
+        align-items: start;
+      }
+
+      .orders-table tbody td {
+        padding: 0;
+      }
+
+      .orders-table tbody td.col-order {
+        grid-column: 1;
+        grid-row: 1;
+      }
+
+      .orders-table tbody td.col-total {
+        grid-column: 2;
+        grid-row: 1;
+        text-align: right;
+      }
+
+      .orders-table tbody td.col-customer {
+        grid-column: 1 / -1;
+        grid-row: 2;
+      }
+
+      .orders-table tbody td.col-item {
+        grid-column: 1 / -1;
+        grid-row: 3;
+      }
+
+      .orders-table tbody td.col-fulfillment {
+        grid-column: 1 / -1;
+        grid-row: 4;
+      }
+
+      .orders-table tbody td.col-status {
+        grid-column: 1;
+        grid-row: 5;
+        padding-top: 4px;
+      }
+
+      .orders-table tbody td.col-action {
+        grid-column: 2;
+        grid-row: 5;
+        text-align: right;
+        padding-top: 4px;
+      }
+
+      .fulfillment-cell {
+        max-width: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body data-auth-guard="admin">
+  <!-- Mobile Top Bar -->
+  <header class="mobile-topbar">
+    <div class="mobile-topbar-left">
+      <button type="button" class="icon-btn" id="open-sidebar-btn" aria-label="Open navigation">
+        <i data-lucide="menu" aria-hidden="true"></i>
+      </button>
+      <img src="../assets/muffiness-logo.png" alt="BLAGSH logo" width="30" height="30">
+      <span class="mobile-topbar-title">BLAGSH</span>
+    </div>
+    <button type="button" class="icon-btn" id="mobile-refresh-btn" aria-label="Refresh orders">
+      <i data-lucide="refresh-cw" aria-hidden="true"></i>
+    </button>
+  </header>
+
+  <div class="sidebar-backdrop" id="sidebar-backdrop" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- Left Sidebar -->
+    <aside class="sidebar" id="sidebar" aria-label="Admin navigation">
+      <div>
+        <a href="dashboard.html" class="sidebar-brand">
+          <img src="../assets/muffiness-logo.png" alt="BLAGSH logo" width="34" height="34">
+          <span class="sidebar-brand-text">
+            <span class="sidebar-wordmark">BLAGSH</span>
+            <span class="sidebar-role">Admin</span>
+          </span>
+        </a>
+
+        <nav class="sidebar-nav">
+          <a href="dashboard.html" class="nav-link is-active" aria-current="page">
+            <i data-lucide="layout-dashboard" aria-hidden="true"></i>
+            <span>Dashboard</span>
+          </a>
+          <a href="add_products.html" class="nav-link">
+            <i data-lucide="package" aria-hidden="true"></i>
+            <span>Products</span>
+          </a>
+          <a href="manage_customer.html" class="nav-link">
+            <i data-lucide="users" aria-hidden="true"></i>
+            <span>Customers</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <a href="../client/home.html" class="nav-link" data-view-shop>
+          <i data-lucide="store" aria-hidden="true"></i>
+          <span>View shop</span>
+        </a>
+        <a href="../login.html" class="nav-link" id="signout-link" data-admin-signout>
+          <i data-lucide="log-out" aria-hidden="true"></i>
+          <span>Sign out</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Dashboard Content -->
+    <main class="main-area">
+      <div class="content-container">
+        <header class="page-header">
+          <div>
+            <h1 class="page-title">Dashboard</h1>
+            <p class="page-subtitle">Review incoming muffin orders and update fulfillment status.</p>
+          </div>
+
+          <button type="button" class="refresh-btn" id="refresh-btn">
+            <i data-lucide="refresh-cw" aria-hidden="true"></i>
+            <span>Refresh</span>
+          </button>
+        </header>
+
+        <!-- KPI Strip -->
+        <section class="kpi-strip" aria-label="Order summary">
+          <div class="kpi-cell">
+            <span class="kpi-label">Total revenue</span>
+            <span class="kpi-value" id="kpi-revenue">₱0.00</span>
+            <span class="kpi-meta" id="kpi-revenue-meta">Active and completed orders</span>
+          </div>
+
+          <div class="kpi-cell">
+            <span class="kpi-label">
+              <span>Pending orders</span>
+              <span class="kpi-dot" id="kpi-pending-dot" aria-hidden="true" hidden></span>
+            </span>
+            <span class="kpi-value" id="kpi-pending">0</span>
+            <span class="kpi-meta">Awaiting confirmation</span>
+          </div>
+
+          <div class="kpi-cell">
+            <span class="kpi-label">Confirmed &amp; completed</span>
+            <span class="kpi-value" id="kpi-fulfilled">0</span>
+            <span class="kpi-meta" id="kpi-fulfilled-meta">0 confirmed, 0 completed</span>
+          </div>
+
+          <div class="kpi-cell">
+            <span class="kpi-label">Muffins ordered</span>
+            <span class="kpi-value" id="kpi-quantity">0</span>
+            <span class="kpi-meta" id="kpi-quantity-meta">Across 0 active orders</span>
+          </div>
+        </section>
+
+        <!-- Orders Management Table -->
+        <section class="orders-surface" aria-label="Customer orders">
+          <div class="orders-toolbar">
+            <div class="status-tabs" role="tablist" aria-label="Filter by order status">
+              <button type="button" class="tab-btn is-active" role="tab" aria-selected="true" data-status="all">
+                <span>All</span>
+                <span class="tab-count" data-count="all">0</span>
+              </button>
+              <button type="button" class="tab-btn" role="tab" aria-selected="false" data-status="pending">
+                <span>Pending</span>
+                <span class="tab-count" data-count="pending">0</span>
+              </button>
+              <button type="button" class="tab-btn" role="tab" aria-selected="false" data-status="confirmed">
+                <span>Confirmed</span>
+                <span class="tab-count" data-count="confirmed">0</span>
+              </button>
+              <button type="button" class="tab-btn" role="tab" aria-selected="false" data-status="completed">
+                <span>Completed</span>
+                <span class="tab-count" data-count="completed">0</span>
+              </button>
+              <button type="button" class="tab-btn" role="tab" aria-selected="false" data-status="cancelled">
+                <span>Cancelled</span>
+                <span class="tab-count" data-count="cancelled">0</span>
+              </button>
+            </div>
+
+            <div class="toolbar-filters">
+              <div class="search-shell">
+                <i data-lucide="search" aria-hidden="true"></i>
+                <input
+                  type="search"
+                  class="search-input"
+                  id="order-search"
+                  placeholder="Search orders..."
+                  aria-label="Search orders"
+                >
+              </div>
+
+              <select class="filter-select" id="fulfillment-filter" aria-label="Filter by fulfillment">
+                <option value="all">All fulfillment</option>
+                <option value="delivery">Delivery</option>
+                <option value="pickup">Pickup</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="orders-table" id="orders-table">
+              <thead>
+                <tr>
+                  <th>Order</th>
+                  <th>Customer</th>
+                  <th>Item</th>
+                  <th>Fulfillment</th>
+                  <th class="is-right">Total</th>
+                  <th>Status</th>
+                  <th class="is-right"><span class="sr-only">Details</span></th>
+                </tr>
+              </thead>
+              <tbody id="orders-tbody"></tbody>
+            </table>
+          </div>
+
+          <div class="empty-state" id="empty-state" hidden>
+            <span class="empty-icon" aria-hidden="true">
+              <i data-lucide="inbox"></i>
+            </span>
+            <p class="empty-title">No matching orders</p>
+            <p class="empty-copy">Try a different status tab, fulfillment option, or search term.</p>
+            <button type="button" class="clear-filters-btn" id="clear-filters-btn">Clear filters</button>
+          </div>
+
+          <div class="table-footer">
+            <span id="results-count">Showing 0 orders</span>
+            <span class="demo-note" id="demo-note" hidden>
+              <i data-lucide="info" aria-hidden="true"></i>
+              <span>Showing sample preview orders.</span>
+            </span>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Slide-Over Order Detail Drawer -->
+  <div class="drawer-backdrop" id="drawer-backdrop" aria-hidden="true"></div>
+  <aside class="detail-drawer" id="detail-drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-order-title" aria-hidden="true">
+    <div class="drawer-header">
+      <h2 class="drawer-title" id="drawer-order-title">Order #0</h2>
+      <button type="button" class="icon-btn" id="close-drawer-btn" aria-label="Close order details">
+        <i data-lucide="x" aria-hidden="true"></i>
+      </button>
+    </div>
+
+    <div class="drawer-body" id="drawer-body">
+      <div class="detail-section">
+        <span class="detail-section-title">Order status</span>
+        <select class="status-select drawer-status-select" id="drawer-status-select" aria-label="Update order status">
+          <option value="pending">Pending</option>
+          <option value="confirmed">Confirmed</option>
+          <option value="completed">Completed</option>
+          <option value="cancelled">Cancelled</option>
+        </select>
+      </div>
+
+      <div class="detail-section">
+        <span class="detail-section-title">Items</span>
+        <div class="detail-list" id="detail-items-list">
+          <div class="detail-row is-total">
+            <span class="detail-key">Total</span>
+            <span class="detail-val" id="detail-total"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="detail-section">
+        <span class="detail-section-title">Customer &amp; fulfillment</span>
+        <div class="detail-list">
+          <div class="detail-row">
+            <span class="detail-key">Customer</span>
+            <span class="detail-val" id="detail-customer"></span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-key">Email</span>
+            <span class="detail-val" id="detail-email"></span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-key">Contact phone</span>
+            <span class="detail-val" id="detail-phone"></span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-key">Payment</span>
+            <span class="detail-val" id="detail-payment"></span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-key">Fulfillment</span>
+            <span class="detail-val" id="detail-fulfillment"></span>
+          </div>
+          <div class="detail-row is-stacked" id="detail-address-row">
+            <span class="detail-key">Delivery address</span>
+            <span class="detail-val" id="detail-address"></span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-key">Placed</span>
+            <span class="detail-val" id="detail-date"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Subtle Status Update Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <i data-lucide="check-circle-2" aria-hidden="true"></i>
+    <span id="toast-message"></span>
+  </div>
+
+  <script src="../assets/auth.js?v=2"></script>
+  <script src="../assets/modal.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      // API endpoints aligned with SQLite transactions + accounts + products tables
+      const API_CONFIG = {
+        listTransactions: '/api/admin/transactions',
+        updateStatus: (id) => '/api/admin/transactions/' + id + '/status'
+      };
+
+      // Illustrative sample data aligned with transactions + transaction_items
+      const SAMPLE_TRANSACTIONS = [
+        {
+          transaction_id: 1024,
+          account_id: 4,
+          customer_name: 'Camille Reyes',
+          customer_email: 'camille.reyes@example.com',
+          items: [
+            { product_id: 1, product_name: 'Classic Moringa & Mung Bean Muffin', quantity: 4, unit_price: 85.00, subtotal: 340.00 },
+            { product_id: 2, product_name: 'Honey Oat Moringa Muffin', quantity: 2, unit_price: 95.00, subtotal: 190.00 }
+          ],
+          total: 530.00,
+          fulfillment_type: 'delivery',
+          delivery_address: '42 Maginhawa St., Teachers Village, Quezon City',
+          contact_phone: '+63 917 482 1903',
+          payment_method: 'online',
+          payment_status: 'paid',
+          status: 'pending',
+          created_at: '2026-12-13 09:18:00'
+        },
+        {
+          transaction_id: 1023,
+          account_id: 7,
+          customer_name: 'Marco Villanueva',
+          customer_email: 'marco.v@example.com',
+          items: [
+            { product_id: 2, product_name: 'Honey Oat Moringa Muffin', quantity: 4, unit_price: 95.00, subtotal: 380.00 }
+          ],
+          total: 380.00,
+          fulfillment_type: 'pickup',
+          delivery_address: null,
+          contact_phone: '+63 918 334 8812',
+          payment_method: 'cod',
+          payment_status: 'unpaid',
+          status: 'pending',
+          created_at: '2026-12-13 08:42:00'
+        },
+        {
+          transaction_id: 1022,
+          account_id: 9,
+          customer_name: 'Patricia Mendoza',
+          customer_email: 'pat.mendoza@example.com',
+          items: [
+            { product_id: 3, product_name: 'Dark Cacao Mung Bean Muffin', quantity: 4, unit_price: 95.00, subtotal: 380.00 },
+            { product_id: 5, product_name: 'BLAGSH Morning Box of 4', quantity: 1, unit_price: 340.00, subtotal: 340.00 }
+          ],
+          total: 720.00,
+          fulfillment_type: 'delivery',
+          delivery_address: 'Unit 14B Salcedo Park Tower, Makati City',
+          contact_phone: '+63 917 605 2241',
+          payment_method: 'online',
+          payment_status: 'paid',
+          status: 'confirmed',
+          created_at: '2026-12-13 08:05:00'
+        },
+        {
+          transaction_id: 1021,
+          account_id: 3,
+          customer_name: 'Paolo Navarro',
+          customer_email: 'paolo.navarro@example.com',
+          items: [
+            { product_id: 1, product_name: 'Classic Moringa & Mung Bean Muffin', quantity: 12, unit_price: 85.00, subtotal: 1020.00 }
+          ],
+          total: 1020.00,
+          fulfillment_type: 'delivery',
+          delivery_address: '18 Katipunan Ave., Loyola Heights, Quezon City',
+          contact_phone: '+63 927 119 4050',
+          payment_method: 'cod',
+          payment_status: 'paid',
+          status: 'completed',
+          created_at: '2026-12-12 16:30:00'
+        },
+        {
+          transaction_id: 1020,
+          account_id: 11,
+          customer_name: 'Bianca Lim',
+          customer_email: 'bianca.lim@example.com',
+          items: [
+            { product_id: 4, product_name: 'Toasted Coconut Moringa Muffin', quantity: 3, unit_price: 95.00, subtotal: 285.00 }
+          ],
+          total: 285.00,
+          fulfillment_type: 'pickup',
+          delivery_address: null,
+          contact_phone: '+63 917 892 3104',
+          payment_method: 'online',
+          payment_status: 'paid',
+          status: 'completed',
+          created_at: '2026-12-12 14:12:00'
+        },
+        {
+          transaction_id: 1019,
+          account_id: 6,
+          customer_name: 'Diego Soriano',
+          customer_email: 'diego.soriano@example.com',
+          items: [
+            { product_id: 2, product_name: 'Honey Oat Moringa Muffin', quantity: 4, unit_price: 95.00, subtotal: 380.00 }
+          ],
+          total: 380.00,
+          fulfillment_type: 'delivery',
+          delivery_address: '91 Pioneer St., Mandaluyong City',
+          contact_phone: '+63 919 740 5521',
+          payment_method: 'cod',
+          payment_status: 'unpaid',
+          status: 'cancelled',
+          created_at: '2026-12-12 11:25:00'
+        }
+      ];
+
+      function normalizeTxItems(tx) {
+        if (Array.isArray(tx.items) && tx.items.length > 0) return tx.items;
+        return [{
+          product_id: tx.product_id || 0,
+          product_name: tx.product_name || 'BLAGSH Muffin',
+          quantity: Number(tx.quantity || 1),
+          unit_price: Number(tx.total || 0) / Math.max(1, Number(tx.quantity || 1)),
+          subtotal: Number(tx.total || 0)
+        }];
+      }
+
+      function getTxTotalQuantity(tx) {
+        return normalizeTxItems(tx).reduce((sum, it) => sum + Number(it.quantity || 0), 0);
+      }
+
+      function formatPaymentLabel(tx) {
+        const isOnline = tx.payment_method === 'online';
+        const isPaid = tx.payment_status === 'paid' || isOnline;
+        if (isOnline) return 'Online · Paid';
+        return tx.fulfillment_type === 'pickup'
+          ? (isPaid ? 'Cash pickup · Paid' : 'Cash pickup')
+          : (isPaid ? 'COD · Paid' : 'COD');
+      }
+
+      let transactions = [];
+      let isDemoMode = false;
+      let activeStatusFilter = 'all';
+      let activeFulfillmentFilter = 'all';
+      let searchQuery = '';
+      let selectedTransactionId = null;
+
+      function refreshIcons() {
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons({
+            attrs: {
+              'stroke-width': 1.8,
+              'stroke-linecap': 'round',
+              'stroke-linejoin': 'round'
+            }
+          });
+        }
+      }
+
+      // Currency & date formatting
+      const pesoFormatter = new Intl.NumberFormat('en-PH', {
+        style: 'currency',
+        currency: 'PHP',
+        minimumFractionDigits: 2
+      });
+
+      function formatCurrency(amount) {
+        return pesoFormatter.format(Number(amount || 0));
+      }
+
+      function formatDateTime(raw) {
+        if (!raw) return 'Just now';
+        const normalized = String(raw).replace(' ', 'T');
+        const date = new Date(normalized);
+        if (Number.isNaN(date.getTime())) return raw;
+        return date.toLocaleString('en-US', {
+          month: 'short',
+          day: 'numeric',
+          hour: 'numeric',
+          minute: '2-digit'
+        });
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      // Toast notification
+      const toastEl = document.getElementById('toast');
+      const toastMsg = document.getElementById('toast-message');
+      let toastTimer = null;
+
+      function showToast(message) {
+        toastMsg.textContent = message;
+        toastEl.classList.add('is-visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove('is-visible');
+        }, 2800);
+      }
+
+      // Sidebar mobile drawer
+      const sidebar = document.getElementById('sidebar');
+      const sidebarBackdrop = document.getElementById('sidebar-backdrop');
+      const openSidebarBtn = document.getElementById('open-sidebar-btn');
+
+      function setSidebarOpen(open) {
+        sidebar.classList.toggle('is-open', open);
+        sidebarBackdrop.classList.toggle('is-open', open);
+      }
+
+      openSidebarBtn.addEventListener('click', () => setSidebarOpen(true));
+      sidebarBackdrop.addEventListener('click', () => setSidebarOpen(false));
+
+      // KPI & Tab Count Rendering
+      function renderKPIs() {
+        const counts = { all: transactions.length, pending: 0, confirmed: 0, completed: 0, cancelled: 0 };
+        let revenue = 0;
+        let totalQty = 0;
+        let activeOrderCount = 0;
+
+        transactions.forEach((tx) => {
+          if (counts[tx.status] !== undefined) counts[tx.status] += 1;
+          if (tx.status !== 'cancelled') {
+            revenue += Number(tx.total || 0);
+            totalQty += getTxTotalQuantity(tx);
+            activeOrderCount += 1;
+          }
+        });
+
+        document.getElementById('kpi-revenue').textContent = formatCurrency(revenue);
+        document.getElementById('kpi-pending').textContent = String(counts.pending);
+        document.getElementById('kpi-pending-dot').hidden = counts.pending === 0;
+        document.getElementById('kpi-fulfilled').textContent = String(counts.confirmed + counts.completed);
+        document.getElementById('kpi-fulfilled-meta').textContent =
+          counts.confirmed + ' confirmed, ' + counts.completed + ' completed';
+        document.getElementById('kpi-quantity').textContent = String(totalQty);
+        document.getElementById('kpi-quantity-meta').textContent =
+          'Across ' + activeOrderCount + ' active ' + (activeOrderCount === 1 ? 'order' : 'orders');
+
+        Object.keys(counts).forEach((key) => {
+          const el = document.querySelector('[data-count="' + key + '"]');
+          if (el) el.textContent = String(counts[key]);
+        });
+      }
+
+      // Filtering & Table Rendering
+      const tbody = document.getElementById('orders-tbody');
+      const ordersTable = document.getElementById('orders-table');
+      const emptyState = document.getElementById('empty-state');
+      const resultsCount = document.getElementById('results-count');
+      const demoNote = document.getElementById('demo-note');
+
+      function getFilteredTransactions() {
+        const q = searchQuery.trim().toLowerCase();
+        return transactions.filter((tx) => {
+          if (activeStatusFilter !== 'all' && tx.status !== activeStatusFilter) return false;
+          if (activeFulfillmentFilter !== 'all' && tx.fulfillment_type !== activeFulfillmentFilter) return false;
+          if (q) {
+            const itemsText = normalizeTxItems(tx).map((it) => it.product_name).join(' ');
+            const haystack = [
+              '#' + tx.transaction_id,
+              tx.transaction_id,
+              tx.customer_name,
+              tx.customer_email,
+              itemsText,
+              tx.contact_phone,
+              tx.delivery_address || '',
+              tx.payment_method || ''
+            ].join(' ').toLowerCase();
+            if (!haystack.includes(q)) return false;
+          }
+          return true;
+        });
+      }
+
+      function renderTable() {
+        const filtered = getFilteredTransactions();
+        resultsCount.textContent =
+          'Showing ' + filtered.length + ' of ' + transactions.length + ' ' +
+          (transactions.length === 1 ? 'order' : 'orders');
+        demoNote.hidden = !isDemoMode;
+
+        if (filtered.length === 0) {
+          tbody.innerHTML = '';
+          ordersTable.hidden = true;
+          emptyState.hidden = false;
+          refreshIcons();
+          return;
+        }
+
+        ordersTable.hidden = false;
+        emptyState.hidden = true;
+
+        tbody.innerHTML = filtered.map((tx) => {
+          const items = normalizeTxItems(tx);
+          const leadItem = items[0];
+          const totalQty = getTxTotalQuantity(tx);
+          const itemSub = items.length > 1
+            ? '+' + (items.length - 1) + ' more (' + totalQty + ' items total)'
+            : 'Qty ' + Number(leadItem.quantity);
+
+          const isDelivery = tx.fulfillment_type === 'delivery';
+          const fulfillIcon = isDelivery ? 'truck' : 'store';
+          const fulfillSub = isDelivery
+            ? escapeHtml(tx.delivery_address || 'No address provided')
+            : 'Store pickup';
+
+          return (
+            '<tr data-id="' + tx.transaction_id + '">' +
+              '<td class="col-order">' +
+                '<span class="order-id">#' + tx.transaction_id + '</span>' +
+                '<span class="cell-sub">' + escapeHtml(formatDateTime(tx.created_at)) + '</span>' +
+              '</td>' +
+              '<td class="col-customer">' +
+                '<span class="customer-name">' + escapeHtml(tx.customer_name) + '</span>' +
+                '<span class="cell-sub">' + escapeHtml(tx.contact_phone) + '</span>' +
+              '</td>' +
+              '<td class="col-item">' +
+                '<span class="product-name">' + escapeHtml(leadItem.product_name) + (items.length > 1 ? ' &times; ' + Number(leadItem.quantity) : '') + '</span>' +
+                '<span class="cell-sub">' + escapeHtml(itemSub) + '</span>' +
+              '</td>' +
+              '<td class="col-fulfillment">' +
+                '<div class="fulfillment-cell">' +
+                  '<span class="fulfillment-type">' +
+                    '<i data-lucide="' + fulfillIcon + '" aria-hidden="true"></i>' +
+                    '<span>' + escapeHtml(tx.fulfillment_type) + '</span>' +
+                  '</span>' +
+                  '<span class="address-truncate" title="' + fulfillSub + '">' + fulfillSub + '</span>' +
+                '</div>' +
+              '</td>' +
+              '<td class="col-total is-right">' +
+                '<span class="order-total">' + formatCurrency(tx.total) + '</span>' +
+                '<span class="cell-sub">' + escapeHtml(formatPaymentLabel(tx)) + '</span>' +
+              '</td>' +
+              '<td class="col-status">' +
+                '<select class="status-select" data-order-id="' + tx.transaction_id + '" data-status="' + escapeHtml(tx.status) + '" aria-label="Status for order #' + tx.transaction_id + '">' +
+                  '<option value="pending"' + (tx.status === 'pending' ? ' selected' : '') + '>Pending</option>' +
+                  '<option value="confirmed"' + (tx.status === 'confirmed' ? ' selected' : '') + '>Confirmed</option>' +
+                  '<option value="completed"' + (tx.status === 'completed' ? ' selected' : '') + '>Completed</option>' +
+                  '<option value="cancelled"' + (tx.status === 'cancelled' ? ' selected' : '') + '>Cancelled</option>' +
+                '</select>' +
+              '</td>' +
+              '<td class="col-action is-right">' +
+                '<button type="button" class="row-detail-btn" data-open-detail="' + tx.transaction_id + '" aria-label="Inspect order #' + tx.transaction_id + '">' +
+                  '<i data-lucide="chevron-right" aria-hidden="true"></i>' +
+                '</button>' +
+              '</td>' +
+            '</tr>'
+          );
+        }).join('');
+
+        refreshIcons();
+      }
+
+      // Status Update Flow (Optimistic UI + Backend PATCH)
+      async function handleStatusChange(transactionId, nextStatus) {
+        const tx = transactions.find((item) => item.transaction_id === transactionId);
+        if (!tx || tx.status === nextStatus) return;
+
+        if (nextStatus === 'cancelled' && window.BLAGSH_MODAL) {
+          const isOnlinePaid = tx.payment_method === 'online' || tx.payment_status === 'paid';
+          const detailText =
+            tx.customer_name + ' · ' + formatCurrency(tx.total) + ' (' + formatPaymentLabel(tx) + ')' +
+            (isOnlinePaid ? ' — Payment is already marked Paid. Remember to coordinate a refund if needed.' : '');
+
+          const confirmed = await window.BLAGSH_MODAL.confirm({
+            tone: 'warning',
+            icon: 'alert-triangle',
+            title: 'Cancel Order #' + transactionId + '?',
+            message: 'This marks the customer order as cancelled and removes it from your active revenue totals.',
+            detail: detailText,
+            confirmText: 'Cancel order',
+            cancelText: 'Keep status'
+          });
+
+          if (!confirmed) {
+            renderTable();
+            if (selectedTransactionId === transactionId) {
+              syncDrawerStatus(tx.status);
+            }
+            return;
+          }
+        }
+
+        if (nextStatus === 'completed' && window.BLAGSH_MODAL) {
+          const isCod = tx.payment_method !== 'online';
+          const fulfillLabel = tx.fulfillment_type === 'pickup' ? 'Store pickup' : 'Delivery';
+          const confirmed = await window.BLAGSH_MODAL.confirm({
+            tone: 'brand',
+            icon: 'check-circle-2',
+            title: 'Mark Order #' + transactionId + ' as completed?',
+            message: isCod
+              ? 'This marks the order fulfilled and automatically records the cash payment as Paid.'
+              : 'This marks the order as delivered or picked up and finishes it.',
+            detail: tx.customer_name + ' · ' + formatCurrency(tx.total) + ' (' + fulfillLabel + ' · ' + formatPaymentLabel(tx) + ')',
+            confirmText: 'Mark completed',
+            cancelText: 'Cancel'
+          });
+
+          if (!confirmed) {
+            renderTable();
+            if (selectedTransactionId === transactionId) {
+              syncDrawerStatus(tx.status);
+            }
+            return;
+          }
+        }
+
+        const previousStatus = tx.status;
+        const previousPaymentStatus = tx.payment_status;
+        tx.status = nextStatus;
+        if (nextStatus === 'completed' && tx.payment_method === 'cod') {
+          tx.payment_status = 'paid';
+        }
+        renderKPIs();
+        renderTable();
+        if (selectedTransactionId === transactionId) {
+          syncDrawerStatus(nextStatus);
+          document.getElementById('detail-payment').textContent = formatPaymentLabel(tx);
+        }
+
+        if (isDemoMode || window.location.protocol === 'file:') {
+          showToast('Order #' + transactionId + ' marked ' + nextStatus + '.');
+          return;
+        }
+
+        try {
+          const response = await fetch(API_CONFIG.updateStatus(transactionId), {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'same-origin',
+            body: JSON.stringify({ status: nextStatus })
+          });
+
+          if (!response.ok) {
+            throw new Error('Server rejected status update');
+          }
+          showToast('Order #' + transactionId + ' updated to ' + nextStatus + '.');
+        } catch (err) {
+          tx.status = previousStatus;
+          tx.payment_status = previousPaymentStatus;
+          renderKPIs();
+          renderTable();
+          if (selectedTransactionId === transactionId) {
+            syncDrawerStatus(previousStatus);
+            document.getElementById('detail-payment').textContent = formatPaymentLabel(tx);
+          }
+          showToast('Could not update order #' + transactionId + '. Reverted.');
+        }
+      }
+
+      tbody.addEventListener('change', (event) => {
+        const select = event.target.closest('.status-select');
+        if (!select) return;
+        const id = Number(select.dataset.orderId);
+        handleStatusChange(id, select.value);
+      });
+
+      tbody.addEventListener('click', (event) => {
+        const detailBtn = event.target.closest('[data-open-detail]');
+        if (detailBtn) {
+          openDetailDrawer(Number(detailBtn.dataset.openDetail));
+        }
+      });
+
+      // Order Detail Slide-Over Drawer
+      const detailDrawer = document.getElementById('detail-drawer');
+      const drawerBackdrop = document.getElementById('drawer-backdrop');
+      const closeDrawerBtn = document.getElementById('close-drawer-btn');
+      const drawerStatusSelect = document.getElementById('drawer-status-select');
+
+      function syncDrawerStatus(status) {
+        drawerStatusSelect.value = status;
+        drawerStatusSelect.dataset.status = status;
+      }
+
+      function openDetailDrawer(transactionId) {
+        const tx = transactions.find((item) => item.transaction_id === transactionId);
+        if (!tx) return;
+
+        selectedTransactionId = transactionId;
+        document.getElementById('drawer-order-title').textContent = 'Order #' + tx.transaction_id;
+        syncDrawerStatus(tx.status);
+
+        const items = normalizeTxItems(tx);
+        document.getElementById('detail-items-list').innerHTML =
+          items.map((it) =>
+            '<div class="detail-row">' +
+              '<span class="detail-key">' + escapeHtml(it.product_name) + ' &times; ' + Number(it.quantity) + '</span>' +
+              '<span class="detail-val">' + formatCurrency(it.subtotal) + '</span>' +
+            '</div>'
+          ).join('') +
+          '<div class="detail-row is-total">' +
+            '<span class="detail-key">Total</span>' +
+            '<span class="detail-val">' + formatCurrency(tx.total) + '</span>' +
+          '</div>';
+
+        document.getElementById('detail-customer').textContent = tx.customer_name;
+        document.getElementById('detail-email').textContent = tx.customer_email || 'Not provided';
+        document.getElementById('detail-phone').textContent = tx.contact_phone;
+        document.getElementById('detail-payment').textContent = formatPaymentLabel(tx);
+        document.getElementById('detail-fulfillment').textContent =
+          tx.fulfillment_type === 'delivery' ? 'Delivery' : 'Pickup';
+
+        const addressRow = document.getElementById('detail-address-row');
+        if (tx.fulfillment_type === 'delivery') {
+          addressRow.hidden = false;
+          document.getElementById('detail-address').textContent = tx.delivery_address || 'No address saved';
+        } else {
+          addressRow.hidden = true;
+        }
+
+        document.getElementById('detail-date').textContent = formatDateTime(tx.created_at);
+
+        detailDrawer.classList.add('is-open');
+        drawerBackdrop.classList.add('is-open');
+        detailDrawer.setAttribute('aria-hidden', 'false');
+        closeDrawerBtn.focus();
+      }
+
+      function closeDetailDrawer() {
+        selectedTransactionId = null;
+        detailDrawer.classList.remove('is-open');
+        drawerBackdrop.classList.remove('is-open');
+        detailDrawer.setAttribute('aria-hidden', 'true');
+      }
+
+      closeDrawerBtn.addEventListener('click', closeDetailDrawer);
+      drawerBackdrop.addEventListener('click', closeDetailDrawer);
+      drawerStatusSelect.addEventListener('change', () => {
+        if (selectedTransactionId !== null) {
+          handleStatusChange(selectedTransactionId, drawerStatusSelect.value);
+        }
+      });
+
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+          closeDetailDrawer();
+          setSidebarOpen(false);
+        }
+      });
+
+      // Filter & Search Bindings
+      const tabButtons = Array.from(document.querySelectorAll('.tab-btn'));
+      const searchInput = document.getElementById('order-search');
+      const fulfillmentFilter = document.getElementById('fulfillment-filter');
+      const clearFiltersBtn = document.getElementById('clear-filters-btn');
+
+      tabButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeStatusFilter = btn.dataset.status;
+          tabButtons.forEach((t) => {
+            const active = t === btn;
+            t.classList.toggle('is-active', active);
+            t.setAttribute('aria-selected', String(active));
+          });
+          renderTable();
+        });
+      });
+
+      searchInput.addEventListener('input', () => {
+        searchQuery = searchInput.value;
+        renderTable();
+      });
+
+      fulfillmentFilter.addEventListener('change', () => {
+        activeFulfillmentFilter = fulfillmentFilter.value;
+        renderTable();
+      });
+
+      clearFiltersBtn.addEventListener('click', () => {
+        activeStatusFilter = 'all';
+        activeFulfillmentFilter = 'all';
+        searchQuery = '';
+        searchInput.value = '';
+        fulfillmentFilter.value = 'all';
+        tabButtons.forEach((t) => {
+          const active = t.dataset.status === 'all';
+          t.classList.toggle('is-active', active);
+          t.setAttribute('aria-selected', String(active));
+        });
+        renderTable();
+      });
+
+      // Load Orders from Backend (Graceful Fallback to Sample Preview)
+      const refreshBtn = document.getElementById('refresh-btn');
+      const mobileRefreshBtn = document.getElementById('mobile-refresh-btn');
+
+      async function loadTransactions(showFeedback) {
+        if (window.location.protocol !== 'file:' && window.BLAGSH_AUTH) {
+          const account = await window.BLAGSH_AUTH.ready;
+          if (!account || account.role !== 'admin') return;
+        }
+        refreshBtn.disabled = true;
+        refreshBtn.classList.add('is-spinning');
+
+        try {
+          if (window.location.protocol === 'file:') {
+            throw new Error('Static preview');
+          }
+          const response = await fetch(API_CONFIG.listTransactions, {
+            credentials: 'same-origin'
+          });
+          if (!response.ok) throw new Error('API unavailable');
+          const data = await response.json();
+          transactions = Array.isArray(data) ? data : (data.transactions || []);
+          isDemoMode = false;
+        } catch (err) {
+          if (transactions.length === 0) {
+            transactions = SAMPLE_TRANSACTIONS.map((tx) => Object.assign({}, tx));
+          }
+          isDemoMode = true;
+        } finally {
+          renderKPIs();
+          renderTable();
+          refreshBtn.disabled = false;
+          refreshBtn.classList.remove('is-spinning');
+          if (showFeedback) {
+            showToast(isDemoMode ? 'Refreshed sample orders.' : 'Orders refreshed.');
+          }
+        }
+      }
+
+      refreshBtn.addEventListener('click', () => loadTransactions(true));
+      mobileRefreshBtn.addEventListener('click', () => loadTransactions(true));
+
+      refreshIcons();
+      loadTransactions(false);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="BLAGSH crafts freshly baked moringa and mung bean muffins. Warm, wholesome bakes made to order for delivery or pickup.">
+  <meta name="theme-color" content="#F7F4ED">
+  <title>BLAGSH | Fresh Moringa &amp; Mung Bean Muffins</title>
+  <link rel="icon" type="image/png" href="../assets/muffiness-logo.png">
+
+  <!-- Google Fonts: Bricolage Grotesque (Display) + Figtree (UI & Body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Lucide Icons (Rounded stroke geometry) -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    :root {
+      --bg-paper: #F7F4ED;
+      --bg-stone: #EFECE3;
+      --surface-elevated: #FCFBF7;
+      --surface-sage: #E3ECD9;
+
+      --ink-primary: #1C291B;
+      --ink-secondary: #4D5B4A;
+      --ink-muted: #6C7968;
+      --ink-inverse: #FCFBF7;
+      --ink-inverse-soft: rgba(252, 251, 247, 0.8);
+
+      --brand-forest: #2A4028;
+      --brand-forest-hover: #1E301C;
+      --brand-forest-active: #162415;
+      --brand-sage: #758A6B;
+      --brand-pistachio: #B6D4A1;
+      --accent-crust: #B0693B;
+
+      --border-hairline: rgba(28, 41, 27, 0.11);
+      --border-strong: rgba(28, 41, 27, 0.22);
+
+      --font-display: 'Bricolage Grotesque', system-ui, -apple-system, sans-serif;
+      --font-sans: 'Figtree', system-ui, -apple-system, sans-serif;
+
+      --max-width: 1200px;
+      --radius-sm: 9px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+      --radius-xl: 22px;
+      --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    ::selection {
+      background-color: #D5E6C7;
+      color: var(--ink-primary);
+    }
+
+    html {
+      font-size: 16px;
+      scroll-behavior: smooth;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+      scrollbar-color: rgba(117, 138, 107, 0.45) var(--bg-paper);
+      scrollbar-width: thin;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      font-variant-numeric: tabular-nums;
+      background-color: var(--bg-paper);
+      color: var(--ink-primary);
+      line-height: 1.55;
+      min-height: 100dvh;
+    }
+
+    .lucide {
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 1.8;
+      flex-shrink: 0;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+      text-underline-offset: 3px;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--brand-forest);
+      outline-offset: 2px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--max-width);
+      margin: 0 auto;
+      padding: 0 clamp(20px, 4vw, 40px);
+    }
+
+    /* =========================================
+       Sticky Navigation
+       ========================================= */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background-color: rgba(247, 244, 237, 0.92);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .nav-bar {
+      height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      transition: opacity 0.18s ease;
+    }
+
+    .brand-link:hover {
+      opacity: 0.88;
+    }
+
+    .brand-logo {
+      width: 36px;
+      height: 36px;
+      object-fit: contain;
+    }
+
+    .brand-wordmark {
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--ink-primary);
+      line-height: 1;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .nav-item {
+      padding: 8px 13px;
+      border-radius: var(--radius-sm);
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      transition: background-color 0.16s ease, color 0.16s ease;
+    }
+
+    .nav-item:hover {
+      color: var(--ink-primary);
+      background-color: var(--bg-stone);
+    }
+
+    .nav-item.is-active {
+      color: var(--ink-primary);
+      font-weight: 600;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .account-link {
+      height: 36px;
+      padding: 0 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border-hairline);
+      background-color: var(--surface-elevated);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: var(--ink-primary);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: background-color 0.16s ease, border-color 0.16s ease;
+    }
+
+    .account-link:hover {
+      background-color: #FFFFFF;
+      border-color: var(--border-strong);
+    }
+
+    .account-link .lucide {
+      width: 15px;
+      height: 15px;
+      color: var(--brand-forest);
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-hairline);
+      background-color: var(--surface-elevated);
+      color: var(--ink-primary);
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .mobile-menu-btn .lucide {
+      width: 18px;
+      height: 18px;
+    }
+
+    .mobile-nav-panel {
+      display: none;
+      border-top: 1px solid var(--border-hairline);
+      background-color: var(--bg-paper);
+      padding: 12px 20px 18px;
+    }
+
+    .mobile-nav-panel.is-open {
+      display: block;
+    }
+
+    .mobile-nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .mobile-nav-link {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.9375rem;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .mobile-nav-link.is-active,
+    .mobile-nav-link:hover {
+      background-color: var(--bg-stone);
+      color: var(--ink-primary);
+    }
+
+    .mobile-nav-link .lucide {
+      width: 17px;
+      height: 17px;
+      color: var(--brand-forest);
+    }
+
+    /* Buttons */
+    .primary-btn {
+      height: 48px;
+      padding: 0 22px;
+      border-radius: var(--radius-md);
+      border: 0;
+      background-color: var(--brand-forest);
+      color: var(--ink-inverse);
+      font-size: 0.9375rem;
+      font-weight: 600;
+      letter-spacing: -0.005em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      cursor: pointer;
+      transition: background-color 0.18s ease, transform 0.2s var(--ease-out-expo);
+    }
+
+    .primary-btn:hover {
+      background-color: var(--brand-forest-hover);
+    }
+
+    .primary-btn:active {
+      background-color: var(--brand-forest-active);
+      transform: translateY(1px);
+    }
+
+    .primary-btn.is-light {
+      background-color: var(--surface-elevated);
+      color: var(--ink-primary);
+    }
+
+    .primary-btn.is-light:hover {
+      background-color: #FFFFFF;
+    }
+
+    .primary-btn .lucide {
+      width: 17px;
+      height: 17px;
+      transition: transform 0.24s var(--ease-out-expo);
+    }
+
+    .primary-btn:hover .btn-arrow {
+      transform: translateX(3px);
+    }
+
+    .quiet-link {
+      font-size: 0.9375rem;
+      font-weight: 500;
+      color: var(--ink-primary);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 2px;
+      text-decoration: underline;
+      text-decoration-color: rgba(28, 41, 27, 0.28);
+      text-underline-offset: 4px;
+      transition: color 0.16s ease, text-decoration-color 0.16s ease;
+    }
+
+    .quiet-link:hover {
+      color: var(--brand-forest);
+      text-decoration-color: var(--brand-forest);
+    }
+
+    .quiet-link.is-inverse {
+      color: var(--ink-inverse);
+      text-decoration-color: rgba(252, 251, 247, 0.42);
+    }
+
+    .quiet-link.is-inverse:hover {
+      color: var(--brand-pistachio);
+      text-decoration-color: var(--brand-pistachio);
+    }
+
+    .quiet-link .lucide {
+      width: 16px;
+      height: 16px;
+    }
+
+    /* =========================================
+       Editorial Split Hero
+       ========================================= */
+    .hero-section {
+      padding: clamp(32px, 5vw, 58px) 0 clamp(52px, 7vw, 88px);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: clamp(28px, 5vw, 64px);
+      align-items: center;
+    }
+
+    .hero-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(2.5rem, 4.5vw, 3.75rem);
+      font-weight: 600;
+      line-height: 1.05;
+      letter-spacing: -0.032em;
+      color: var(--ink-primary);
+      text-wrap: balance;
+    }
+
+    .hero-subtitle {
+      font-size: 1.0625rem;
+      line-height: 1.62;
+      color: var(--ink-secondary);
+      max-width: 40ch;
+    }
+
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px 22px;
+      margin-top: 6px;
+    }
+
+    .hero-facts {
+      padding-top: 18px;
+      margin-top: 8px;
+      border-top: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px 24px;
+      font-size: 0.8125rem;
+      color: var(--ink-muted);
+    }
+
+    .hero-fact {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .hero-fact .lucide {
+      width: 15px;
+      height: 15px;
+      color: var(--brand-sage);
+    }
+
+    .hero-media {
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      background-color: #263624;
+      aspect-ratio: 5 / 4;
+    }
+
+    .hero-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 48%;
+      display: block;
+    }
+
+    /* =========================================
+       Ingredient Craft Band (Asymmetric Story)
+       ========================================= */
+    .craft-section {
+      padding: clamp(56px, 7vw, 96px) 0;
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .craft-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+      gap: clamp(32px, 6vw, 72px);
+      align-items: center;
+    }
+
+    .craft-media {
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      background-color: var(--bg-stone);
+      aspect-ratio: 4 / 3;
+    }
+
+    .craft-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .craft-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .section-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.75rem, 3vw, 2.375rem);
+      font-weight: 600;
+      line-height: 1.12;
+      letter-spacing: -0.028em;
+      color: var(--ink-primary);
+      text-wrap: balance;
+    }
+
+    .section-lead {
+      font-size: 0.975rem;
+      line-height: 1.65;
+      color: var(--ink-secondary);
+      max-width: 44ch;
+    }
+
+    .craft-list {
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .craft-item {
+      padding: 15px 0;
+      border-top: 1px solid var(--border-hairline);
+      display: grid;
+      grid-template-columns: 148px 1fr;
+      gap: 12px 20px;
+      align-items: baseline;
+    }
+
+    .craft-item:last-child {
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .craft-key {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .craft-val {
+      font-size: 0.875rem;
+      color: var(--ink-secondary);
+      line-height: 1.5;
+    }
+
+    /* =========================================
+       Curated Lookbook Preview (Teaser -> products.html)
+       ========================================= */
+    .preview-section {
+      padding: clamp(56px, 7vw, 96px) 0;
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .section-head-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px 24px;
+      margin-bottom: 32px;
+    }
+
+    .preview-asymmetric {
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    .preview-feature {
+      position: relative;
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      background-color: #263624;
+      min-height: 460px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      isolation: isolate;
+    }
+
+    .preview-feature img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 54%;
+      z-index: -2;
+      transition: transform 0.7s var(--ease-out-expo);
+    }
+
+    .preview-feature:hover img {
+      transform: scale(1.03);
+    }
+
+    .preview-feature-scrim {
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background: linear-gradient(180deg, rgba(17, 27, 16, 0) 42%, rgba(17, 27, 16, 0.86) 100%);
+    }
+
+    .preview-feature-body {
+      padding: 28px 30px;
+      color: var(--ink-inverse);
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .preview-feature-title {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      margin-bottom: 4px;
+    }
+
+    .preview-feature-sub {
+      font-size: 0.875rem;
+      color: var(--ink-inverse-soft);
+    }
+
+    .preview-feature-price {
+      font-size: 1.125rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .preview-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .preview-tile {
+      flex: 1;
+      background-color: var(--surface-elevated);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 44% 1fr;
+      transition: border-color 0.2s ease;
+    }
+
+    .preview-tile:hover {
+      border-color: var(--border-strong);
+    }
+
+    .preview-tile-media {
+      overflow: hidden;
+      background-color: var(--bg-stone);
+    }
+
+    .preview-tile-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.65s var(--ease-out-expo);
+    }
+
+    .preview-tile:hover .preview-tile-media img {
+      transform: scale(1.04);
+    }
+
+    .preview-tile-body {
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .preview-tile-title {
+      font-family: var(--font-display);
+      font-size: 1.125rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+      color: var(--ink-primary);
+    }
+
+    .preview-tile-desc {
+      font-size: 0.875rem;
+      line-height: 1.5;
+      color: var(--ink-secondary);
+      margin-top: 6px;
+    }
+
+    .preview-tile-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-hairline);
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .preview-tile-arrow {
+      color: var(--brand-forest);
+      display: inline-flex;
+      transition: transform 0.2s var(--ease-out-expo);
+    }
+
+    .preview-tile:hover .preview-tile-arrow {
+      transform: translateX(3px);
+    }
+
+    .preview-tile-arrow .lucide {
+      width: 16px;
+      height: 16px;
+    }
+
+    /* =========================================
+       Auto-Scrolling Right-to-Left Reviews Marquee
+       ========================================= */
+    .reviews-marquee-section {
+      padding: clamp(52px, 6.5vw, 84px) 0;
+      border-top: 1px solid var(--border-hairline);
+      overflow: hidden;
+    }
+
+    .reviews-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px 24px;
+      margin-bottom: 30px;
+    }
+
+    .reviews-rating-line {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.9rem;
+      color: var(--ink-secondary);
+      margin-top: 8px;
+    }
+
+    .reviews-rating-line .lucide {
+      width: 15px;
+      height: 15px;
+      color: var(--accent-crust);
+      fill: var(--accent-crust);
+    }
+
+    .reviews-rating-score {
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .marquee-viewport {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      padding: 6px 0;
+      -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 7%, #000 93%, transparent 100%);
+      mask-image: linear-gradient(to right, transparent 0%, #000 7%, #000 93%, transparent 100%);
+    }
+
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      will-change: transform;
+      animation: marqueeScroll 46s linear infinite;
+    }
+
+    .marquee-viewport:hover .marquee-track,
+    .marquee-viewport:focus-within .marquee-track {
+      animation-play-state: paused;
+    }
+
+    @keyframes marqueeScroll {
+      0% {
+        transform: translate3d(0, 0, 0);
+      }
+      100% {
+        transform: translate3d(-50%, 0, 0);
+      }
+    }
+
+    .marquee-group {
+      display: flex;
+      align-items: stretch;
+      gap: 20px;
+      padding-right: 20px;
+      flex-shrink: 0;
+    }
+
+    .review-card {
+      width: 344px;
+      flex-shrink: 0;
+      padding: 22px 24px;
+      border-radius: var(--radius-lg);
+      background-color: var(--surface-elevated);
+      border: 1px solid var(--border-hairline);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      transition: border-color 0.2s ease;
+    }
+
+    .review-card:hover {
+      border-color: var(--border-strong);
+    }
+
+    .review-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .review-stars {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .review-stars .lucide {
+      width: 14px;
+      height: 14px;
+      color: var(--accent-crust);
+      fill: var(--accent-crust);
+    }
+
+    .review-stars .lucide.is-empty {
+      color: rgba(28, 41, 27, 0.2);
+      fill: none;
+    }
+
+    .review-date {
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+    }
+
+    .review-body {
+      font-size: 0.925rem;
+      line-height: 1.58;
+      color: var(--ink-primary);
+      flex: 1;
+    }
+
+    .review-foot {
+      padding-top: 12px;
+      border-top: 1px solid var(--border-hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .review-author {
+      font-weight: 600;
+      font-size: 0.875rem;
+      color: var(--ink-primary);
+    }
+
+    .review-context {
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+    }
+
+    /* =========================================
+       Committed Forest Brand Closing Band
+       ========================================= */
+    .closing-section {
+      padding: clamp(20px, 4vw, 36px) 0 clamp(60px, 7vw, 88px);
+    }
+
+    .closing-banner {
+      background-color: var(--brand-forest);
+      color: var(--ink-inverse);
+      border-radius: var(--radius-xl);
+      padding: clamp(36px, 6vw, 64px) clamp(28px, 6vw, 64px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 28px 40px;
+    }
+
+    .closing-copy {
+      max-width: 52ch;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .closing-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.75rem, 3vw, 2.5rem);
+      font-weight: 600;
+      line-height: 1.1;
+      letter-spacing: -0.028em;
+      text-wrap: balance;
+    }
+
+    .closing-sub {
+      font-size: 0.975rem;
+      line-height: 1.6;
+      color: var(--ink-inverse-soft);
+    }
+
+    .closing-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px 22px;
+    }
+
+    /* =========================================
+       Footer
+       ========================================= */
+    .site-footer {
+      border-top: 1px solid var(--border-hairline);
+      padding: 36px 0 40px;
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+
+    .footer-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .footer-left img {
+      width: 30px;
+      height: 30px;
+      object-fit: contain;
+    }
+
+    .footer-brand {
+      font-family: var(--font-display);
+      font-size: 1.0625rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .footer-nav {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 20px;
+      font-size: 0.875rem;
+      color: var(--ink-secondary);
+    }
+
+    .footer-nav a:hover {
+      color: var(--ink-primary);
+      text-decoration: underline;
+    }
+
+    .footer-copy {
+      font-size: 0.8125rem;
+      color: var(--ink-muted);
+    }
+
+    /* =========================================
+       Responsive Breakpoints
+       ========================================= */
+    @media (max-width: 960px) {
+      .hero-grid,
+      .craft-grid,
+      .preview-asymmetric {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-media {
+        order: -1;
+        aspect-ratio: 16 / 10;
+      }
+
+      .preview-feature {
+        min-height: 340px;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .nav-links,
+      .account-link {
+        display: none;
+      }
+
+      .mobile-menu-btn {
+        display: inline-flex;
+      }
+
+      .craft-item {
+        grid-template-columns: 1fr;
+        gap: 4px;
+      }
+
+      .preview-tile {
+        grid-template-columns: 1fr;
+      }
+
+      .preview-tile-media {
+        aspect-ratio: 16 / 10;
+      }
+
+      .review-card {
+        width: 286px;
+        padding: 18px 20px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      .marquee-viewport {
+        overflow-x: auto;
+        -webkit-mask-image: none;
+        mask-image: none;
+      }
+
+      .marquee-track {
+        animation: none;
+      }
+
+      .marquee-group[aria-hidden="true"] {
+        display: none;
+      }
+
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Sticky Navigation -->
+  <header class="site-header">
+    <div class="container">
+      <div class="nav-bar">
+        <a href="home.html" class="brand-link" aria-label="BLAGSH home">
+          <img src="../assets/muffiness-logo.png" alt="BLAGSH logo" class="brand-logo" width="36" height="36">
+          <span class="brand-wordmark">BLAGSH</span>
+        </a>
+
+        <nav class="nav-links" aria-label="Main navigation">
+          <a href="home.html" class="nav-item is-active" aria-current="page">Home</a>
+          <a href="products.html" class="nav-item">Menu</a>
+          <a href="about.html" class="nav-item">About</a>
+          <a href="orders.html" class="nav-item">My orders</a>
+        </nav>
+
+        <div class="nav-right">
+          <a href="../login.html" class="account-link" data-auth-action>
+            <i data-lucide="log-in" aria-hidden="true"></i>
+            <span>Sign in</span>
+          </a>
+
+          <button
+            type="button"
+            class="mobile-menu-btn"
+            id="mobile-menu-btn"
+            aria-label="Toggle menu"
+            aria-expanded="false"
+            aria-controls="mobile-nav-panel"
+          >
+            <i data-lucide="menu" aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="mobile-nav-panel" id="mobile-nav-panel">
+      <nav class="mobile-nav-list" aria-label="Mobile navigation">
+        <a href="home.html" class="mobile-nav-link is-active">
+          <i data-lucide="home" aria-hidden="true"></i>
+          <span>Home</span>
+        </a>
+        <a href="products.html" class="mobile-nav-link">
+          <i data-lucide="utensils" aria-hidden="true"></i>
+          <span>Menu</span>
+        </a>
+        <a href="about.html" class="mobile-nav-link">
+          <i data-lucide="users" aria-hidden="true"></i>
+          <span>About</span>
+        </a>
+        <a href="orders.html" class="mobile-nav-link">
+          <i data-lucide="receipt" aria-hidden="true"></i>
+          <span>My orders</span>
+        </a>
+        <a href="../login.html" class="mobile-nav-link" data-auth-action>
+          <i data-lucide="log-in" aria-hidden="true"></i>
+          <span>Sign in</span>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero Showcase -->
+    <section class="hero-section">
+      <div class="container">
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <h1 class="hero-title">Freshly baked greens, golden from the oven.</h1>
+            <p class="hero-subtitle">BLAGSH brings fresh moringa leaves and earthy mung beans into warm, everyday bakery muffins made to order.</p>
+
+            <div class="hero-actions">
+              <a href="products.html" class="primary-btn">
+                <span>Explore the menu</span>
+                <i data-lucide="arrow-right" class="btn-arrow" aria-hidden="true"></i>
+              </a>
+              <a href="about.html" class="quiet-link">
+                <span>Meet the makers</span>
+                <i data-lucide="arrow-up-right" aria-hidden="true"></i>
+              </a>
+            </div>
+
+            <div class="hero-facts">
+              <span class="hero-fact">
+                <i data-lucide="sprout" aria-hidden="true"></i>
+                <span>Real moringa &amp; mung beans</span>
+              </span>
+              <span class="hero-fact">
+                <i data-lucide="truck" aria-hidden="true"></i>
+                <span>Delivery &amp; store pickup</span>
+              </span>
+            </div>
+          </div>
+
+          <div class="hero-media">
+            <img
+              src="../assets/muffiness-hero.jpg"
+              alt="Three freshly baked golden moringa and mung bean muffins on a matte sage stoneware plate beside fresh moringa leaves and mung beans"
+              fetchpriority="high"
+            >
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Ingredient & Baking Craft Story -->
+    <section class="craft-section" aria-labelledby="craft-heading">
+      <div class="container">
+        <div class="craft-grid">
+          <div class="craft-media">
+            <img
+              src="../assets/muffiness-crumb.jpg"
+              alt="Freshly split warm golden muffin showing tender crumb flecked with fresh green moringa leaves on sunlit stone"
+              loading="lazy"
+            >
+          </div>
+
+          <div class="craft-copy">
+            <h2 class="section-title" id="craft-heading">Everyday Filipino staples, baked into something warm.</h2>
+            <p class="section-lead">We fold hand-picked malunggay leaves and gently roasted monggo into a light, tender crumb that feels comforting without being overly sweet.</p>
+
+            <div class="craft-list">
+              <div class="craft-item">
+                <span class="craft-key">Fresh moringa</span>
+                <span class="craft-val">Finely folded green leaves baked right into every golden dome.</span>
+              </div>
+              <div class="craft-item">
+                <span class="craft-key">Mung bean richness</span>
+                <span class="craft-val">Soft, nutty warmth that keeps the crumb naturally moist.</span>
+              </div>
+              <div class="craft-item">
+                <span class="craft-key">Small daily batches</span>
+                <span class="craft-val">Ordered piece by piece or boxed warm for sharing.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Curated Menu Lookbook Preview -->
+    <section class="preview-section" aria-labelledby="preview-heading">
+      <div class="container">
+        <div class="section-head-row">
+          <div>
+            <h2 class="section-title" id="preview-heading">From today's oven</h2>
+          </div>
+          <a href="products.html" class="quiet-link">
+            <span>View full menu</span>
+            <i data-lucide="arrow-right" aria-hidden="true"></i>
+          </a>
+        </div>
+
+        <div class="preview-asymmetric">
+          <a href="products.html" class="preview-feature">
+            <img
+              src="../assets/muffiness-box.jpg"
+              alt="Open kraft bakery box holding four freshly baked golden moringa muffins"
+              loading="lazy"
+            >
+            <div class="preview-feature-scrim" aria-hidden="true"></div>
+            <div class="preview-feature-body">
+              <div>
+                <h3 class="preview-feature-title">BLAGSH Morning Box of 4</h3>
+                <p class="preview-feature-sub">Packed warm in our unbleached kraft box for sharing.</p>
+              </div>
+              <span class="preview-feature-price">₱340.00</span>
+            </div>
+          </a>
+
+          <div class="preview-stack">
+            <a href="products.html" class="preview-tile">
+              <div class="preview-tile-media">
+                <img src="../assets/muffiness-oat.jpg" alt="Honey Oat Moringa Muffins on sage stoneware" loading="lazy">
+              </div>
+              <div class="preview-tile-body">
+                <div>
+                  <h3 class="preview-tile-title">Honey Oat Moringa</h3>
+                  <p class="preview-tile-desc">Wildflower honey glaze finished with toasted rolled oats.</p>
+                </div>
+                <div class="preview-tile-foot">
+                  <span>₱95.00</span>
+                  <span class="preview-tile-arrow" aria-hidden="true">
+                    <i data-lucide="arrow-right"></i>
+                  </span>
+                </div>
+              </div>
+            </a>
+
+            <a href="products.html" class="preview-tile">
+              <div class="preview-tile-media">
+                <img src="../assets/muffiness-cacao.jpg" alt="Dark Cacao Mung Bean Muffins with chocolate chunks" loading="lazy">
+              </div>
+              <div class="preview-tile-body">
+                <div>
+                  <h3 class="preview-tile-title">Dark Cacao Mung Bean</h3>
+                  <p class="preview-tile-desc">Deep cacao batter balanced with creamy mung bean puree.</p>
+                </div>
+                <div class="preview-tile-foot">
+                  <span>₱95.00</span>
+                  <span class="preview-tile-arrow" aria-hidden="true">
+                    <i data-lucide="arrow-right"></i>
+                  </span>
+                </div>
+              </div>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Auto-Scrolling Reviews Marquee -->
+    <section class="reviews-marquee-section" aria-labelledby="home-reviews-heading">
+      <div class="container">
+        <div class="reviews-head">
+          <div>
+            <h2 class="section-title" id="home-reviews-heading">What regulars say</h2>
+            <div class="reviews-rating-line">
+              <i data-lucide="star" aria-hidden="true"></i>
+              <span class="reviews-rating-score" id="home-avg-rating">4.9</span>
+              <span id="home-review-count">Based on 6 reviews</span>
+            </div>
+          </div>
+
+          <a href="products.html#reviews" class="quiet-link">
+            <span>Leave a review on the menu</span>
+            <i data-lucide="arrow-right" aria-hidden="true"></i>
+          </a>
+        </div>
+      </div>
+
+      <div class="marquee-viewport" aria-label="Customer reviews">
+        <div class="marquee-track" id="home-reviews-marquee"></div>
+      </div>
+    </section>
+
+    <!-- Closing Brand Band -->
+    <section class="closing-section" aria-labelledby="closing-heading">
+      <div class="container">
+        <div class="closing-banner">
+          <div class="closing-copy">
+            <h2 class="closing-title" id="closing-heading">Six friends, one warm bake.</h2>
+            <p class="closing-sub">Order straight from our full menu or read the story behind the six names that built BLAGSH.</p>
+          </div>
+
+          <div class="closing-actions">
+            <a href="products.html" class="primary-btn is-light">
+              <span>See full menu</span>
+              <i data-lucide="arrow-right" class="btn-arrow" aria-hidden="true"></i>
+            </a>
+            <a href="about.html" class="quiet-link is-inverse">
+              <span>About BLAGSH</span>
+              <i data-lucide="arrow-up-right" aria-hidden="true"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-inner">
+        <div class="footer-left">
+          <img src="../assets/muffiness-logo.png" alt="BLAGSH logo" width="30" height="30">
+          <span class="footer-brand">BLAGSH</span>
+        </div>
+
+        <nav class="footer-nav" aria-label="Footer navigation">
+          <a href="home.html">Home</a>
+          <a href="products.html">Menu</a>
+          <a href="about.html">About</a>
+          <a href="orders.html">My orders</a>
+        </nav>
+
+        <span class="footer-copy">&copy; 2026 BLAGSH</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../assets/auth.js?v=2"></script>
+  <script src="../assets/modal.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      function refreshIcons() {
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons({
+            attrs: {
+              'stroke-width': 1.8,
+              'stroke-linecap': 'round',
+              'stroke-linejoin': 'round'
+            }
+          });
+        }
+      }
+      refreshIcons();
+
+      const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+      const mobileNavPanel = document.getElementById('mobile-nav-panel');
+
+      mobileMenuBtn.addEventListener('click', () => {
+        const isOpen = mobileNavPanel.classList.toggle('is-open');
+        mobileMenuBtn.setAttribute('aria-expanded', String(isOpen));
+        mobileMenuBtn.innerHTML = isOpen
+          ? '<i data-lucide="x" aria-hidden="true"></i>'
+          : '<i data-lucide="menu" aria-hidden="true"></i>';
+        refreshIcons();
+      });
+
+      // Live Right-to-Left Reviews Marquee
+      const SAMPLE_REVIEWS = [
+        {
+          customer_name: 'Camille Reyes',
+          product_name: 'Classic Moringa & Mung Bean Muffin',
+          ratings: 5,
+          feedback: 'Arrived still warm with a soft, buttery crumb. You get the earthy sweetness of mung beans without feeling heavy.',
+          created_at: '2026-12-12 10:15:00'
+        },
+        {
+          customer_name: 'Marco Villanueva',
+          product_name: 'Honey Oat Moringa Muffin',
+          ratings: 5,
+          feedback: 'The toasted oats on top add just the right crunch. Pickup was ready right on time.',
+          created_at: '2026-12-11 08:40:00'
+        },
+        {
+          customer_name: 'Patricia Mendoza',
+          product_name: 'Dark Cacao Mung Bean Muffin',
+          ratings: 5,
+          feedback: 'Deep chocolate flavor and not overly sweet. Easily my favorite afternoon pairing with black coffee.',
+          created_at: '2026-12-10 15:22:00'
+        },
+        {
+          customer_name: 'Paolo Navarro',
+          product_name: 'BLAGSH Morning Box of 4',
+          ratings: 5,
+          feedback: 'Ordered a box of four for our morning meeting and everyone asked where they came from.',
+          created_at: '2026-12-09 09:05:00'
+        },
+        {
+          customer_name: 'Bianca Lim',
+          product_name: 'Toasted Coconut Moringa Muffin',
+          ratings: 5,
+          feedback: 'So fragrant and moist inside. Even my younger siblings who avoid greens finished two each.',
+          created_at: '2026-12-08 14:18:00'
+        },
+        {
+          customer_name: 'Diego Soriano',
+          product_name: null,
+          ratings: 4,
+          feedback: 'Warm kraft packaging, quick delivery, and consistent bakes every single weekend.',
+          created_at: '2026-12-07 11:30:00'
+        }
+      ];
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function formatDate(raw) {
+        if (!raw) return 'Today';
+        const d = new Date(String(raw).replace(' ', 'T'));
+        if (Number.isNaN(d.getTime())) return raw;
+        return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+      }
+
+      function renderHomeMarquee(list) {
+        const count = list.length;
+        const viewport = document.querySelector('.marquee-viewport');
+        if (count === 0) {
+          document.getElementById('home-avg-rating').textContent = 'New';
+          document.getElementById('home-review-count').textContent = 'Be the first to share a review';
+          if (viewport) viewport.hidden = true;
+          return;
+        }
+        if (viewport) viewport.hidden = false;
+        const avg = list.reduce((sum, r) => sum + Number(r.ratings || 5), 0) / count;
+        document.getElementById('home-avg-rating').textContent = avg.toFixed(1);
+        document.getElementById('home-review-count').textContent =
+          'Based on ' + count + ' ' + (count === 1 ? 'review' : 'reviews');
+
+        const cards = list.map((r) => {
+          const stars = Array.from({ length: 5 }, (_, i) => {
+            const cls = i < Number(r.ratings) ? '' : ' is-empty';
+            return '<i data-lucide="star" class="' + cls.trim() + '" aria-hidden="true"></i>';
+          }).join('');
+          const ctx = r.product_name ? escapeHtml(r.product_name) : 'Shop review';
+
+          return (
+            '<article class="review-card">' +
+              '<div class="review-card-top">' +
+                '<span class="review-stars" aria-label="' + Number(r.ratings) + ' out of 5 stars">' + stars + '</span>' +
+                '<span class="review-date">' + escapeHtml(formatDate(r.created_at)) + '</span>' +
+              '</div>' +
+              '<p class="review-body">' + escapeHtml(r.feedback) + '</p>' +
+              '<div class="review-foot">' +
+                '<span class="review-author">' + escapeHtml(r.customer_name || 'BLAGSH Customer') + '</span>' +
+                '<span class="review-context">' + ctx + '</span>' +
+              '</div>' +
+            '</article>'
+          );
+        }).join('');
+
+        document.getElementById('home-reviews-marquee').innerHTML =
+          '<div class="marquee-group">' + cards + '</div>' +
+          '<div class="marquee-group" aria-hidden="true">' + cards + '</div>';
+
+        refreshIcons();
+      }
+
+      async function loadHomeReviews() {
+        try {
+          if (window.location.protocol === 'file:') throw new Error('Static');
+          const res = await fetch('/api/reviews', { credentials: 'same-origin' });
+          if (!res.ok) throw new Error('API unavailable');
+          const data = await res.json();
+          const list = Array.isArray(data) ? data : (data.reviews || []);
+          renderHomeMarquee(list);
+        } catch (err) {
+          let localAdded = [];
+          try {
+            localAdded = JSON.parse(localStorage.getItem('blagsh_reviews_preview') || '[]');
+          } catch (e) {}
+          renderHomeMarquee(localAdded.concat(SAMPLE_REVIEWS));
+        }
+      }
+
+      loadHomeReviews();
+    })();
+  </script>
+</body>
+</html>

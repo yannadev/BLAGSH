@@ -1,0 +1,14 @@
+{
+  "name": "blagsh-bakery",
+  "version": "1.0.0",
+  "private": true,
+  "description": "BLAGSH Moringa & Mung Bean Muffins — Pure Vanilla Node.js + SQLite web application",
+  "type": "module",
+  "main": "server.mjs",
+  "scripts": {
+    "start": "node server.mjs"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  }
+}

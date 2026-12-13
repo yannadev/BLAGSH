@@ -1,0 +1,15 @@
+# Secrets & local environment
+.env
+.env.local
+.env.*.local
+
+# Local SQLite database & uploaded images (Railway uses /data volume)
+*.db
+*.db-wal
+*.db-shm
+uploads/
+
+# OS & Editor
+node_modules/
+.DS_Store
+Thumbs.db

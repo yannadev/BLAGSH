@@ -1,0 +1,1568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Track your BLAGSH muffin orders, review order history, and check delivery or pickup status.">
+  <meta name="theme-color" content="#F7F4ED">
+  <title>My orders | BLAGSH</title>
+  <link rel="icon" type="image/png" href="../assets/muffiness-logo.png">
+
+  <!-- Google Fonts: Bricolage Grotesque (Display) + Figtree (UI & Body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Lucide Icons (Rounded stroke geometry) -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    :root {
+      --bg-paper: #F7F4ED;
+      --bg-stone: #EFECE3;
+      --surface-elevated: #FCFBF7;
+      --surface-hover: #F2EFE7;
+      --surface-sage: #E3ECD9;
+
+      --ink-primary: #1C291B;
+      --ink-secondary: #4D5B4A;
+      --ink-muted: #6C7968;
+      --ink-inverse: #FCFBF7;
+
+      --brand-forest: #2A4028;
+      --brand-forest-hover: #1E301C;
+      --brand-sage: #758A6B;
+      --brand-pistachio: #B6D4A1;
+
+      --border-hairline: rgba(28, 41, 27, 0.11);
+      --border-strong: rgba(28, 41, 27, 0.22);
+
+      /* Semantic Status Palette (matching admin/dashboard.html) */
+      --status-pending-bg: #FAF0E4;
+      --status-pending-ink: #8C4E1F;
+      --status-pending-border: rgba(140, 78, 31, 0.24);
+
+      --status-confirmed-bg: #EBF1E5;
+      --status-confirmed-ink: #35542E;
+      --status-confirmed-border: rgba(53, 84, 46, 0.24);
+
+      --status-completed-bg: #E1EFE4;
+      --status-completed-ink: #1F512B;
+      --status-completed-border: rgba(31, 81, 43, 0.26);
+
+      --status-cancelled-bg: #F9ECEA;
+      --status-cancelled-ink: #8F3124;
+      --status-cancelled-border: rgba(143, 49, 36, 0.24);
+
+      --font-display: 'Bricolage Grotesque', system-ui, -apple-system, sans-serif;
+      --font-sans: 'Figtree', system-ui, -apple-system, sans-serif;
+
+      --max-width: 1200px;
+      --radius-sm: 9px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+      --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    ::selection {
+      background-color: #D5E6C7;
+      color: var(--ink-primary);
+    }
+
+    html {
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+      scrollbar-color: rgba(117, 138, 107, 0.45) var(--bg-paper);
+      scrollbar-width: thin;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      font-variant-numeric: tabular-nums;
+      background-color: var(--bg-paper);
+      color: var(--ink-primary);
+      line-height: 1.55;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    main {
+      flex: 1;
+    }
+
+    .lucide {
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 1.8;
+      flex-shrink: 0;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+      text-underline-offset: 3px;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--brand-forest);
+      outline-offset: 2px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--max-width);
+      margin: 0 auto;
+      padding: 0 clamp(20px, 4vw, 40px);
+    }
+
+    /* Sticky Navigation */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background-color: rgba(247, 244, 237, 0.92);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .nav-bar {
+      height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      transition: opacity 0.18s ease;
+    }
+
+    .brand-link:hover {
+      opacity: 0.88;
+    }
+
+    .brand-logo {
+      width: 36px;
+      height: 36px;
+      object-fit: contain;
+    }
+
+    .brand-wordmark {
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--ink-primary);
+      line-height: 1;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .nav-item {
+      padding: 8px 13px;
+      border-radius: var(--radius-sm);
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      transition: background-color 0.16s ease, color 0.16s ease;
+    }
+
+    .nav-item:hover {
+      color: var(--ink-primary);
+      background-color: var(--bg-stone);
+    }
+
+    .nav-item.is-active {
+      color: var(--ink-primary);
+      font-weight: 600;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .account-link {
+      height: 36px;
+      padding: 0 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border-hairline);
+      background-color: var(--surface-elevated);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: var(--ink-primary);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: background-color 0.16s ease, border-color 0.16s ease;
+    }
+
+    .account-link:hover {
+      background-color: #FFFFFF;
+      border-color: var(--border-strong);
+    }
+
+    .account-link .lucide {
+      width: 15px;
+      height: 15px;
+      color: var(--brand-forest);
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-hairline);
+      background-color: var(--surface-elevated);
+      color: var(--ink-primary);
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .mobile-menu-btn .lucide {
+      width: 18px;
+      height: 18px;
+    }
+
+    .mobile-nav-panel {
+      display: none;
+      border-top: 1px solid var(--border-hairline);
+      background-color: var(--bg-paper);
+      padding: 12px 20px 18px;
+    }
+
+    .mobile-nav-panel.is-open {
+      display: block;
+    }
+
+    .mobile-nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .mobile-nav-link {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.9375rem;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .mobile-nav-link.is-active,
+    .mobile-nav-link:hover {
+      background-color: var(--bg-stone);
+      color: var(--ink-primary);
+    }
+
+    .mobile-nav-link .lucide {
+      width: 17px;
+      height: 17px;
+      color: var(--brand-forest);
+    }
+
+    /* =========================================
+       Orders Header & Filter Tabs
+       ========================================= */
+    .orders-section {
+      padding: clamp(32px, 5vw, 52px) 0 clamp(60px, 7vw, 88px);
+    }
+
+    .page-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px 24px;
+      margin-bottom: 24px;
+    }
+
+    .page-title {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 3.2vw, 2.75rem);
+      font-weight: 600;
+      letter-spacing: -0.028em;
+      line-height: 1.08;
+    }
+
+    .page-subtitle {
+      font-size: 0.95rem;
+      color: var(--ink-secondary);
+      margin-top: 6px;
+    }
+
+    .primary-btn {
+      height: 42px;
+      padding: 0 18px;
+      border-radius: var(--radius-sm);
+      border: 0;
+      background-color: var(--brand-forest);
+      color: var(--ink-inverse);
+      font-size: 0.875rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: background-color 0.16s ease;
+    }
+
+    .primary-btn:hover {
+      background-color: var(--brand-forest-hover);
+    }
+
+    .primary-btn .lucide {
+      width: 16px;
+      height: 16px;
+    }
+
+    /* Placed Confirmation Banner */
+    .placed-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 14px 18px;
+      border-radius: var(--radius-md);
+      background-color: var(--status-completed-bg);
+      border: 1px solid var(--status-completed-border);
+      color: var(--status-completed-ink);
+      font-size: 0.875rem;
+      font-weight: 500;
+      margin-bottom: 22px;
+    }
+
+    .placed-banner[hidden] {
+      display: none;
+    }
+
+    .placed-banner-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .placed-banner .lucide {
+      width: 18px;
+      height: 18px;
+    }
+
+    .dismiss-btn {
+      width: 28px;
+      height: 28px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: inherit;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      opacity: 0.75;
+    }
+
+    .dismiss-btn:hover {
+      opacity: 1;
+      background-color: rgba(31, 81, 43, 0.08);
+    }
+
+    /* Filter Tabs */
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding-bottom: 18px;
+      margin-bottom: 22px;
+      border-bottom: 1px solid var(--border-hairline);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .filter-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab-btn {
+      height: 36px;
+      padding: 0 13px;
+      border: 0;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--ink-secondary);
+      font-size: 0.875rem;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.14s ease, color 0.14s ease;
+    }
+
+    .tab-btn:hover {
+      background-color: var(--bg-stone);
+      color: var(--ink-primary);
+    }
+
+    .tab-btn.is-active {
+      background-color: var(--brand-forest);
+      color: var(--ink-inverse);
+    }
+
+    .tab-count {
+      font-size: 0.75rem;
+      opacity: 0.78;
+    }
+
+    /* =========================================
+       Order Cards
+       ========================================= */
+    .orders-list {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .order-card {
+      background-color: var(--surface-elevated);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .order-head {
+      padding: 15px 22px;
+      border-bottom: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px 16px;
+    }
+
+    .order-id-group {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .order-id {
+      font-weight: 600;
+      font-size: 0.9375rem;
+      color: var(--ink-primary);
+    }
+
+    .order-date {
+      font-size: 0.8125rem;
+      color: var(--ink-muted);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      height: 26px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: capitalize;
+    }
+
+    .status-pill[data-status="pending"] {
+      background-color: var(--status-pending-bg);
+      color: var(--status-pending-ink);
+      border-color: var(--status-pending-border);
+    }
+
+    .status-pill[data-status="confirmed"] {
+      background-color: var(--status-confirmed-bg);
+      color: var(--status-confirmed-ink);
+      border-color: var(--status-confirmed-border);
+    }
+
+    .status-pill[data-status="completed"] {
+      background-color: var(--status-completed-bg);
+      color: var(--status-completed-ink);
+      border-color: var(--status-completed-border);
+    }
+
+    .status-pill[data-status="cancelled"] {
+      background-color: var(--status-cancelled-bg);
+      color: var(--status-cancelled-ink);
+      border-color: var(--status-cancelled-border);
+    }
+
+    .order-body {
+      padding: 18px 22px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .order-items-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .order-line-item {
+      display: grid;
+      grid-template-columns: 58px minmax(0, 1fr) auto;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .order-thumb {
+      width: 58px;
+      height: 58px;
+      border-radius: 10px;
+      object-fit: cover;
+      background-color: var(--bg-stone);
+      border: 1px solid var(--border-hairline);
+      display: block;
+    }
+
+    .order-item-text {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .order-product-name {
+      font-family: var(--font-display);
+      font-size: 1.0625rem;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      line-height: 1.25;
+      color: var(--ink-primary);
+    }
+
+    .order-item-sub {
+      font-size: 0.8125rem;
+      color: var(--ink-muted);
+    }
+
+    .order-line-subtotal {
+      font-size: 0.9375rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+      white-space: nowrap;
+    }
+
+    .order-meta-bar {
+      padding-top: 14px;
+      border-top: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px 20px;
+    }
+
+    .order-meta-left {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .order-meta-line {
+      font-size: 0.85rem;
+      color: var(--ink-secondary);
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px 16px;
+    }
+
+    .meta-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .meta-chip .lucide {
+      width: 14px;
+      height: 14px;
+      color: var(--brand-sage);
+    }
+
+    .order-address {
+      font-size: 0.8125rem;
+      color: var(--ink-muted);
+      line-height: 1.45;
+    }
+
+    .order-total-col {
+      text-align: right;
+    }
+
+    .order-total {
+      font-size: 1.1875rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+      white-space: nowrap;
+    }
+
+    .order-qty-sub {
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+      display: block;
+      margin-top: 1px;
+    }
+
+    /* Clean 3-Step Order Progress Track */
+    .progress-wrap {
+      padding: 0 22px 18px;
+    }
+
+    .progress-steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .progress-step {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .progress-bar {
+      height: 4px;
+      border-radius: 999px;
+      background-color: rgba(28, 41, 27, 0.1);
+    }
+
+    .progress-step.is-done .progress-bar {
+      background-color: var(--brand-forest);
+    }
+
+    .progress-label {
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+      font-weight: 500;
+    }
+
+    .progress-step.is-done .progress-label {
+      color: var(--ink-primary);
+    }
+
+    /* Card Footer Actions */
+    .order-foot {
+      padding: 13px 22px;
+      background-color: rgba(239, 236, 227, 0.45);
+      border-top: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px 16px;
+    }
+
+    .foot-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px 18px;
+    }
+
+    .foot-link {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--brand-forest);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: color 0.15s ease;
+    }
+
+    .foot-link:hover {
+      color: var(--brand-forest-hover);
+      text-decoration: underline;
+    }
+
+    .foot-link .lucide {
+      width: 14px;
+      height: 14px;
+    }
+
+    .cancel-trigger {
+      border: 0;
+      background: transparent;
+      color: var(--status-cancelled-ink);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .cancel-trigger:hover {
+      text-decoration: underline;
+    }
+
+    .cancel-confirm-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8125rem;
+      color: var(--status-cancelled-ink);
+    }
+
+    .cancel-confirm-inline[hidden] {
+      display: none;
+    }
+
+    .confirm-yes-btn {
+      height: 28px;
+      padding: 0 10px;
+      border: 0;
+      border-radius: 7px;
+      background-color: var(--status-cancelled-ink);
+      color: #FFFFFF;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .confirm-no-btn {
+      height: 28px;
+      padding: 0 9px;
+      border: 1px solid var(--status-cancelled-border);
+      border-radius: 7px;
+      background: transparent;
+      color: var(--status-cancelled-ink);
+      font-size: 0.75rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    /* Empty State */
+    .empty-state {
+      padding: 60px 24px;
+      text-align: center;
+      background-color: var(--surface-elevated);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .empty-state[hidden] {
+      display: none;
+    }
+
+    .empty-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background-color: var(--bg-stone);
+      color: var(--ink-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 4px;
+    }
+
+    .empty-icon .lucide {
+      width: 20px;
+      height: 20px;
+    }
+
+    .empty-title {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .empty-copy {
+      font-size: 0.875rem;
+      color: var(--ink-muted);
+      max-width: 38ch;
+      margin-bottom: 6px;
+    }
+
+    /* Footer */
+    .site-footer {
+      border-top: 1px solid var(--border-hairline);
+      padding: 32px 0 38px;
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 18px;
+    }
+
+    .footer-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .footer-left img {
+      width: 28px;
+      height: 28px;
+      object-fit: contain;
+    }
+
+    .footer-brand {
+      font-family: var(--font-display);
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .footer-nav {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 20px;
+      font-size: 0.875rem;
+      color: var(--ink-secondary);
+    }
+
+    .footer-nav a:hover {
+      color: var(--ink-primary);
+      text-decoration: underline;
+    }
+
+    .footer-copy {
+      font-size: 0.8125rem;
+      color: var(--ink-muted);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      background-color: var(--ink-primary);
+      color: var(--ink-inverse);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      opacity: 0;
+      transform: translate(-50%, 8px);
+      pointer-events: none;
+      white-space: nowrap;
+      transition: opacity 0.2s ease, transform 0.2s var(--ease-out-expo);
+      z-index: 80;
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    .toast .lucide {
+      width: 15px;
+      height: 15px;
+      color: var(--brand-pistachio);
+    }
+
+    /* Responsive */
+    @media (max-width: 760px) {
+      .nav-links,
+      .account-link {
+        display: none;
+      }
+
+      .mobile-menu-btn {
+        display: inline-flex;
+      }
+
+      .order-line-item {
+        grid-template-columns: 48px minmax(0, 1fr) auto;
+        gap: 10px;
+      }
+
+      .order-thumb {
+        width: 48px;
+        height: 48px;
+      }
+
+      .order-total-col {
+        text-align: left;
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body data-auth-guard="customer">
+  <!-- Sticky Navigation -->
+  <header class="site-header">
+    <div class="container">
+      <div class="nav-bar">
+        <a href="home.html" class="brand-link" aria-label="BLAGSH home">
+          <img src="../assets/muffiness-logo.png" alt="BLAGSH logo" class="brand-logo" width="36" height="36">
+          <span class="brand-wordmark">BLAGSH</span>
+        </a>
+
+        <nav class="nav-links" aria-label="Main navigation">
+          <a href="home.html" class="nav-item">Home</a>
+          <a href="products.html" class="nav-item">Menu</a>
+          <a href="about.html" class="nav-item">About</a>
+          <a href="orders.html" class="nav-item is-active" aria-current="page">My orders</a>
+        </nav>
+
+        <div class="nav-right">
+          <a href="../login.html" class="account-link" data-auth-action>
+            <i data-lucide="log-in" aria-hidden="true"></i>
+            <span>Sign in</span>
+          </a>
+
+          <button
+            type="button"
+            class="mobile-menu-btn"
+            id="mobile-menu-btn"
+            aria-label="Toggle menu"
+            aria-expanded="false"
+            aria-controls="mobile-nav-panel"
+          >
+            <i data-lucide="menu" aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="mobile-nav-panel" id="mobile-nav-panel">
+      <nav class="mobile-nav-list" aria-label="Mobile navigation">
+        <a href="home.html" class="mobile-nav-link">
+          <i data-lucide="home" aria-hidden="true"></i>
+          <span>Home</span>
+        </a>
+        <a href="products.html" class="mobile-nav-link">
+          <i data-lucide="utensils" aria-hidden="true"></i>
+          <span>Menu</span>
+        </a>
+        <a href="about.html" class="mobile-nav-link">
+          <i data-lucide="users" aria-hidden="true"></i>
+          <span>About</span>
+        </a>
+        <a href="orders.html" class="mobile-nav-link is-active">
+          <i data-lucide="receipt" aria-hidden="true"></i>
+          <span>My orders</span>
+        </a>
+        <a href="../login.html" class="mobile-nav-link" data-auth-action>
+          <i data-lucide="log-in" aria-hidden="true"></i>
+          <span>Sign in</span>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="orders-section">
+      <div class="container">
+        <header class="page-header">
+          <div>
+            <h1 class="page-title">My orders</h1>
+            <p class="page-subtitle">Follow your recent BLAGSH bakes from oven to doorstep.</p>
+          </div>
+          <a href="products.html" class="primary-btn">
+            <span>Order muffins</span>
+            <i data-lucide="arrow-right" aria-hidden="true"></i>
+          </a>
+        </header>
+
+        <!-- Freshly Placed Confirmation -->
+        <div class="placed-banner" id="placed-banner" role="status" hidden>
+          <div class="placed-banner-left">
+            <i data-lucide="check-circle-2" aria-hidden="true"></i>
+            <span id="placed-banner-text">Order placed! We will confirm your bake shortly.</span>
+          </div>
+          <button type="button" class="dismiss-btn" id="dismiss-placed-btn" aria-label="Dismiss confirmation">
+            <i data-lucide="x" aria-hidden="true"></i>
+          </button>
+        </div>
+
+        <!-- Status Tabs -->
+        <div class="filter-bar" role="tablist" aria-label="Filter order history">
+          <button type="button" class="tab-btn is-active" role="tab" aria-selected="true" data-filter="all">
+            <span>All</span>
+            <span class="tab-count" data-count="all">0</span>
+          </button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-filter="active">
+            <span>Active</span>
+            <span class="tab-count" data-count="active">0</span>
+          </button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-filter="completed">
+            <span>Completed</span>
+            <span class="tab-count" data-count="completed">0</span>
+          </button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-filter="cancelled">
+            <span>Cancelled</span>
+            <span class="tab-count" data-count="cancelled">0</span>
+          </button>
+        </div>
+
+        <div class="orders-list" id="orders-list"></div>
+
+        <div class="empty-state" id="empty-state" hidden>
+          <span class="empty-icon" aria-hidden="true">
+            <i data-lucide="shopping-bag"></i>
+          </span>
+          <p class="empty-title" id="empty-title">No orders yet</p>
+          <p class="empty-copy" id="empty-copy">Browse today's fresh moringa and mung bean muffins to place your first order.</p>
+          <a href="products.html" class="primary-btn">Browse the menu</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-inner">
+        <div class="footer-left">
+          <img src="../assets/muffiness-logo.png" alt="BLAGSH logo" width="28" height="28">
+          <span class="footer-brand">BLAGSH</span>
+        </div>
+
+        <nav class="footer-nav" aria-label="Footer navigation">
+          <a href="home.html">Home</a>
+          <a href="products.html">Menu</a>
+          <a href="about.html">About</a>
+          <a href="orders.html">My orders</a>
+        </nav>
+
+        <span class="footer-copy">&copy; 2026 BLAGSH</span>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <i data-lucide="check-circle-2" aria-hidden="true"></i>
+    <span id="toast-message"></span>
+  </div>
+
+  <script src="../assets/auth.js?v=2"></script>
+  <script src="../assets/modal.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const API_CONFIG = {
+        listOrders: '/api/orders/me',
+        cancelOrder: (id) => '/api/transactions/' + id + '/cancel'
+      };
+
+      const ORDERS_STORAGE_KEY = 'blagsh_orders_preview';
+      const CART_STORAGE_KEY = 'blagsh_cart';
+
+      const SAMPLE_ORDERS = [
+        {
+          transaction_id: 1024,
+          items: [
+            {
+              product_id: 1,
+              product_name: 'Classic Moringa & Mung Bean Muffin',
+              product_image: '../assets/muffiness-hero.jpg',
+              quantity: 2,
+              unit_price: 85.00,
+              subtotal: 170.00
+            },
+            {
+              product_id: 2,
+              product_name: 'Honey Oat Moringa Muffin',
+              product_image: '../assets/muffiness-oat.jpg',
+              quantity: 2,
+              unit_price: 95.00,
+              subtotal: 190.00
+            }
+          ],
+          total: 360.00,
+          fulfillment_type: 'delivery',
+          delivery_address: '42 Maginhawa St., Teachers Village, Quezon City',
+          contact_phone: '+63 917 482 1903',
+          payment_method: 'online',
+          payment_status: 'paid',
+          status: 'confirmed',
+          created_at: '2026-12-13 09:18:00'
+        },
+        {
+          transaction_id: 1020,
+          items: [
+            {
+              product_id: 5,
+              product_name: 'BLAGSH Morning Box of 4',
+              product_image: '../assets/muffiness-box.jpg',
+              quantity: 1,
+              unit_price: 340.00,
+              subtotal: 340.00
+            }
+          ],
+          total: 340.00,
+          fulfillment_type: 'pickup',
+          delivery_address: null,
+          contact_phone: '+63 917 482 1903',
+          payment_method: 'cod',
+          payment_status: 'paid',
+          status: 'completed',
+          created_at: '2026-12-11 08:30:00'
+        },
+        {
+          transaction_id: 1015,
+          items: [
+            {
+              product_id: 3,
+              product_name: 'Dark Cacao Mung Bean Muffin',
+              product_image: '../assets/muffiness-cacao.jpg',
+              quantity: 2,
+              unit_price: 95.00,
+              subtotal: 190.00
+            }
+          ],
+          total: 190.00,
+          fulfillment_type: 'delivery',
+          delivery_address: '42 Maginhawa St., Teachers Village, Quezon City',
+          contact_phone: '+63 917 482 1903',
+          payment_method: 'cod',
+          payment_status: 'paid',
+          status: 'completed',
+          created_at: '2026-12-08 15:10:00'
+        }
+      ];
+
+      function normalizeOrderItems(order) {
+        if (Array.isArray(order.items) && order.items.length > 0) return order.items;
+        return [{
+          product_id: order.product_id || 1,
+          product_name: order.product_name || 'BLAGSH Muffin',
+          product_image: order.product_image || '../assets/muffiness-hero.jpg',
+          quantity: Number(order.quantity || 1),
+          unit_price: Number(order.total || 0) / Math.max(1, Number(order.quantity || 1)),
+          subtotal: Number(order.total || 0)
+        }];
+      }
+
+      let orders = [];
+      let isDemoMode = false;
+      let activeFilter = 'all';
+
+      function refreshIcons() {
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons({
+            attrs: {
+              'stroke-width': 1.8,
+              'stroke-linecap': 'round',
+              'stroke-linejoin': 'round'
+            }
+          });
+        }
+      }
+
+      const pesoFormatter = new Intl.NumberFormat('en-PH', {
+        style: 'currency',
+        currency: 'PHP',
+        minimumFractionDigits: 2
+      });
+
+      function formatCurrency(val) {
+        return pesoFormatter.format(Number(val || 0));
+      }
+
+      function formatDateTime(raw) {
+        if (!raw) return 'Just now';
+        const d = new Date(String(raw).replace(' ', 'T'));
+        if (Number.isNaN(d.getTime())) return raw;
+        return d.toLocaleString('en-US', {
+          month: 'short',
+          day: 'numeric',
+          hour: 'numeric',
+          minute: '2-digit'
+        });
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      // Toast
+      const toastEl = document.getElementById('toast');
+      const toastMsg = document.getElementById('toast-message');
+      let toastTimer = null;
+
+      function showToast(msg) {
+        toastMsg.textContent = msg;
+        toastEl.classList.add('is-visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('is-visible'), 2800);
+      }
+
+      // Mobile nav
+      const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+      const mobileNavPanel = document.getElementById('mobile-nav-panel');
+      mobileMenuBtn.addEventListener('click', () => {
+        const isOpen = mobileNavPanel.classList.toggle('is-open');
+        mobileMenuBtn.setAttribute('aria-expanded', String(isOpen));
+        mobileMenuBtn.innerHTML = isOpen
+          ? '<i data-lucide="x" aria-hidden="true"></i>'
+          : '<i data-lucide="menu" aria-hidden="true"></i>';
+        refreshIcons();
+      });
+
+      // Just-placed banner
+      const placedBanner = document.getElementById('placed-banner');
+      const placedBannerText = document.getElementById('placed-banner-text');
+      const params = new URLSearchParams(window.location.search);
+      const placedId = params.get('placed');
+      if (placedId) {
+        placedBannerText.textContent =
+          'Order #' + placedId + ' placed! We will confirm your bake shortly.';
+        placedBanner.hidden = false;
+      }
+
+      document.getElementById('dismiss-placed-btn').addEventListener('click', () => {
+        placedBanner.hidden = true;
+      });
+
+      // Counts & Rendering
+      const ordersList = document.getElementById('orders-list');
+      const emptyState = document.getElementById('empty-state');
+
+      function renderCounts() {
+        const counts = {
+          all: orders.length,
+          active: orders.filter((o) => o.status === 'pending' || o.status === 'confirmed').length,
+          completed: orders.filter((o) => o.status === 'completed').length,
+          cancelled: orders.filter((o) => o.status === 'cancelled').length
+        };
+        Object.keys(counts).forEach((key) => {
+          const el = document.querySelector('[data-count="' + key + '"]');
+          if (el) el.textContent = String(counts[key]);
+        });
+      }
+
+      function renderOrders() {
+        const filtered = orders.filter((o) => {
+          if (activeFilter === 'active') return o.status === 'pending' || o.status === 'confirmed';
+          if (activeFilter === 'completed') return o.status === 'completed';
+          if (activeFilter === 'cancelled') return o.status === 'cancelled';
+          return true;
+        });
+
+        if (filtered.length === 0) {
+          ordersList.innerHTML = '';
+          emptyState.hidden = false;
+          document.getElementById('empty-title').textContent =
+            activeFilter === 'all' ? 'No orders yet' : 'No ' + activeFilter + ' orders';
+          document.getElementById('empty-copy').textContent =
+            activeFilter === 'all'
+              ? "Browse today's fresh moringa and mung bean muffins to place your first order."
+              : 'Switch to All to see the rest of your BLAGSH order history.';
+          refreshIcons();
+          return;
+        }
+
+        emptyState.hidden = true;
+        ordersList.innerHTML = filtered.map((o) => {
+          const items = normalizeOrderItems(o);
+          const totalQty = items.reduce((sum, it) => sum + Number(it.quantity || 0), 0);
+          const isDelivery = o.fulfillment_type === 'delivery';
+          const isOnline = o.payment_method === 'online';
+          const paymentLabel = isOnline
+            ? 'Online payment (Paid)'
+            : (isDelivery ? 'Cash on delivery' : 'Cash on pickup');
+          const stepIndex = o.status === 'completed' ? 3 : (o.status === 'confirmed' ? 2 : 1);
+          const progressHtml = o.status === 'cancelled'
+            ? ''
+            : '<div class="progress-wrap">' +
+                '<div class="progress-steps" aria-label="Order progress">' +
+                  '<div class="progress-step' + (stepIndex >= 1 ? ' is-done' : '') + '">' +
+                    '<div class="progress-bar"></div>' +
+                    '<span class="progress-label">Pending</span>' +
+                  '</div>' +
+                  '<div class="progress-step' + (stepIndex >= 2 ? ' is-done' : '') + '">' +
+                    '<div class="progress-bar"></div>' +
+                    '<span class="progress-label">Confirmed</span>' +
+                  '</div>' +
+                  '<div class="progress-step' + (stepIndex >= 3 ? ' is-done' : '') + '">' +
+                    '<div class="progress-bar"></div>' +
+                    '<span class="progress-label">Completed</span>' +
+                  '</div>' +
+                '</div>' +
+              '</div>';
+
+          const itemsHtml = items.map((it) =>
+            '<div class="order-line-item">' +
+              '<img class="order-thumb" src="' + escapeHtml(it.product_image || '../assets/muffiness-hero.jpg') + '" alt="' + escapeHtml(it.product_name) + '" loading="lazy">' +
+              '<div class="order-item-text">' +
+                '<h2 class="order-product-name">' + escapeHtml(it.product_name) + '</h2>' +
+                '<span class="order-item-sub">Qty ' + Number(it.quantity) + ' &times; ' + formatCurrency(it.unit_price) + '</span>' +
+              '</div>' +
+              '<span class="order-line-subtotal">' + formatCurrency(it.subtotal) + '</span>' +
+            '</div>'
+          ).join('');
+
+          const cancelHtml = o.status === 'pending'
+            ? '<button type="button" class="cancel-trigger" data-cancel-order="' + o.transaction_id + '">Cancel order</button>'
+            : '';
+
+          const reviewLinkHtml = o.status === 'completed'
+            ? '<a href="products.html#reviews" class="foot-link">' +
+                '<i data-lucide="star" aria-hidden="true"></i>' +
+                '<span>Leave a review</span>' +
+              '</a>'
+            : '';
+
+          return (
+            '<article class="order-card" data-id="' + o.transaction_id + '">' +
+              '<div class="order-head">' +
+                '<div class="order-id-group">' +
+                  '<span class="order-id">Order #' + o.transaction_id + '</span>' +
+                  '<span class="order-date">' + escapeHtml(formatDateTime(o.created_at)) + '</span>' +
+                '</div>' +
+                '<span class="status-pill" data-status="' + escapeHtml(o.status) + '">' + escapeHtml(o.status) + '</span>' +
+              '</div>' +
+              '<div class="order-body">' +
+                '<div class="order-items-stack">' + itemsHtml + '</div>' +
+                '<div class="order-meta-bar">' +
+                  '<div class="order-meta-left">' +
+                    '<div class="order-meta-line">' +
+                      '<span class="meta-chip">' +
+                        '<i data-lucide="' + (isDelivery ? 'truck' : 'store') + '" aria-hidden="true"></i>' +
+                        '<span>' + (isDelivery ? 'Delivery' : 'Store pickup') + '</span>' +
+                      '</span>' +
+                      '<span class="meta-chip">' +
+                        '<i data-lucide="' + (isOnline ? 'qr-code' : 'banknote') + '" aria-hidden="true"></i>' +
+                        '<span>' + paymentLabel + '</span>' +
+                      '</span>' +
+                      '<span class="meta-chip">' +
+                        '<i data-lucide="phone" aria-hidden="true"></i>' +
+                        '<span>' + escapeHtml(o.contact_phone) + '</span>' +
+                      '</span>' +
+                    '</div>' +
+                    (isDelivery && o.delivery_address
+                      ? '<p class="order-address">' + escapeHtml(o.delivery_address) + '</p>'
+                      : '') +
+                  '</div>' +
+                  '<div class="order-total-col">' +
+                    '<span class="order-total">' + formatCurrency(o.total) + '</span>' +
+                    '<span class="order-qty-sub">' + totalQty + (totalQty === 1 ? ' item total' : ' items total') + '</span>' +
+                  '</div>' +
+                '</div>' +
+              '</div>' +
+              progressHtml +
+              '<div class="order-foot">' +
+                '<div class="foot-actions">' +
+                  '<button type="button" class="foot-link" style="border:0; background:none; cursor:pointer;" data-reorder="' + o.transaction_id + '">' +
+                    '<i data-lucide="rotate-ccw" aria-hidden="true"></i>' +
+                    '<span>Order again</span>' +
+                  '</button>' +
+                  reviewLinkHtml +
+                '</div>' +
+                '<div>' + cancelHtml + '</div>' +
+              '</div>' +
+            '</article>'
+          );
+        }).join('');
+
+        refreshIcons();
+      }
+
+      // Reorder & Cancel Order Flow
+      ordersList.addEventListener('click', async (event) => {
+        const reorderBtn = event.target.closest('[data-reorder]');
+        if (reorderBtn) {
+          const id = Number(reorderBtn.dataset.reorder);
+          const target = orders.find((o) => Number(o.transaction_id) === id);
+          if (target) {
+            const cartItems = normalizeOrderItems(target).map((it) => ({
+              product_id: Number(it.product_id),
+              name: it.product_name,
+              price: Number(it.unit_price),
+              image_url: it.product_image,
+              quantity: Number(it.quantity)
+            }));
+
+            let existingQty = 0;
+            try {
+              const existingBag = JSON.parse(localStorage.getItem(CART_STORAGE_KEY) || '[]');
+              if (Array.isArray(existingBag)) {
+                existingQty = existingBag.reduce((sum, i) => sum + Number(i.quantity || 0), 0);
+              }
+            } catch (e) {}
+
+            if (existingQty > 0 && window.BLAGSH_MODAL) {
+              const itemSummary = cartItems.map((it) => it.name + ' × ' + it.quantity).join(', ');
+              const confirmed = await window.BLAGSH_MODAL.confirm({
+                tone: 'warning',
+                icon: 'shopping-bag',
+                title: 'Replace your current bag?',
+                message:
+                  'You already have ' + existingQty + (existingQty === 1 ? ' item' : ' items') +
+                  ' in your bag. Reordering Order #' + id + ' will replace your current bag with these muffins.',
+                detail: itemSummary,
+                confirmText: 'Replace & reorder',
+                cancelText: 'Keep current bag'
+              });
+              if (!confirmed) return;
+            }
+
+            try {
+              localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cartItems));
+            } catch (e) {}
+            window.location.href = 'checkout.html';
+          }
+          return;
+        }
+        const cancelBtn = event.target.closest('[data-cancel-order]');
+        if (cancelBtn) {
+          const id = Number(cancelBtn.dataset.cancelOrder);
+          const target = orders.find((o) => Number(o.transaction_id) === id);
+          if (!target) return;
+
+          const items = normalizeOrderItems(target);
+          const itemSummary = items.map((it) => it.product_name + ' × ' + Number(it.quantity)).join(', ');
+          const isOnlinePaid = target.payment_method === 'online';
+          const detailLine =
+            itemSummary +
+            ' · Total ' + formatCurrency(target.total) +
+            (isOnlinePaid ? ' (Online payment marked paid — contact BLAGSH for refund assistance.)' : '');
+
+          const confirmed = window.BLAGSH_MODAL
+            ? await window.BLAGSH_MODAL.confirm({
+                tone: 'warning',
+                icon: 'alert-triangle',
+                title: 'Cancel Order #' + id + '?',
+                message: 'This will cancel your pending order and remove it from the baking queue. This action cannot be undone.',
+                detail: detailLine,
+                confirmText: 'Yes, cancel order',
+                cancelText: 'Keep order'
+              })
+            : true;
+
+          if (!confirmed) return;
+
+          if (!isDemoMode && window.location.protocol !== 'file:') {
+            try {
+              const res = await fetch(API_CONFIG.cancelOrder(id), {
+                method: 'PATCH',
+                credentials: 'same-origin'
+              });
+              if (!res.ok) throw new Error('Cancel failed');
+            } catch (err) {
+              showToast('Could not cancel order #' + id + '.');
+              return;
+            }
+          }
+
+          target.status = 'cancelled';
+          try {
+            const saved = JSON.parse(localStorage.getItem(ORDERS_STORAGE_KEY) || '[]');
+            const match = saved.find((s) => Number(s.transaction_id) === id);
+            if (match) {
+              match.status = 'cancelled';
+              localStorage.setItem(ORDERS_STORAGE_KEY, JSON.stringify(saved));
+            }
+          } catch (e) {}
+
+          renderCounts();
+          renderOrders();
+          showToast('Order #' + id + ' cancelled.');
+        }
+      });
+
+      // Tabs
+      const tabButtons = Array.from(document.querySelectorAll('.tab-btn'));
+      tabButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeFilter = btn.dataset.filter;
+          tabButtons.forEach((t) => {
+            const active = t === btn;
+            t.classList.toggle('is-active', active);
+            t.setAttribute('aria-selected', String(active));
+          });
+          renderOrders();
+        });
+      });
+
+      // Load Orders
+      async function loadOrders() {
+        if (window.location.protocol !== 'file:' && window.BLAGSH_AUTH) {
+          const account = await window.BLAGSH_AUTH.ready;
+          if (!account) return;
+        }
+        try {
+          if (window.location.protocol === 'file:') throw new Error('Static');
+          const res = await fetch(API_CONFIG.listOrders, { credentials: 'same-origin' });
+          if (!res.ok) throw new Error('API unavailable');
+          const data = await res.json();
+          orders = Array.isArray(data) ? data : (data.transactions || data.orders || []);
+          isDemoMode = false;
+        } catch (err) {
+          let localOrders = [];
+          try {
+            localOrders = JSON.parse(localStorage.getItem(ORDERS_STORAGE_KEY) || '[]');
+          } catch (e) {}
+          orders = localOrders.concat(SAMPLE_ORDERS.map((o) => Object.assign({}, o)));
+          isDemoMode = true;
+        } finally {
+          renderCounts();
+          renderOrders();
+        }
+      }
+
+      refreshIcons();
+      loadOrders();
+    })();
+  </script>
+</body>
+</html>

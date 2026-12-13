@@ -1,0 +1,1272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Sign in to BLAGSH to order freshly baked moringa and mung bean muffins and check your orders.">
+  <meta name="theme-color" content="#F7F4ED">
+  <title>Sign in | BLAGSH</title>
+  <link rel="icon" type="image/png" href="assets/muffiness-logo.png">
+
+  <!-- Google Fonts: Bricolage Grotesque (Display) + Figtree (UI & Body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Lucide Icons (Rounded stroke geometry) -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    :root {
+      --bg-paper: #F7F4ED;
+      --surface-elevated: #FCFBF7;
+      --surface-well: #EDEAE1;
+
+      --ink-primary: #1C291B;
+      --ink-secondary: #4D5B4A;
+      --ink-muted: #6C7968;
+      --ink-inverse: #FCFBF7;
+      --ink-inverse-soft: rgba(252, 251, 247, 0.84);
+
+      --brand-forest: #2A4028;
+      --brand-forest-hover: #1E301C;
+      --brand-forest-active: #162415;
+      --brand-sage: #758A6B;
+      --brand-pistachio: #B6D4A1;
+
+      --border-hairline: rgba(28, 41, 27, 0.12);
+      --border-strong: rgba(28, 41, 27, 0.24);
+      --focus-ring: rgba(42, 64, 40, 0.15);
+
+      --error-ink: #9E3325;
+      --error-bg: #FCF0ED;
+      --error-border: rgba(158, 51, 37, 0.28);
+
+      --success-ink: #245730;
+      --success-bg: #EBF5ED;
+      --success-border: rgba(36, 87, 48, 0.26);
+
+      --info-ink: #2A4028;
+      --info-bg: #EAF0E5;
+      --info-border: rgba(42, 64, 40, 0.22);
+
+      --font-display: 'Bricolage Grotesque', system-ui, -apple-system, sans-serif;
+      --font-sans: 'Figtree', system-ui, -apple-system, sans-serif;
+
+      --radius-sm: 10px;
+      --radius-md: 12px;
+      --radius-lg: 20px;
+      --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    ::selection {
+      background-color: #D5E6C7;
+      color: var(--ink-primary);
+    }
+
+    html {
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+      scrollbar-color: rgba(117, 138, 107, 0.45) var(--bg-paper);
+      scrollbar-width: thin;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      font-variant-numeric: tabular-nums;
+      background-color: var(--bg-paper);
+      color: var(--ink-primary);
+      line-height: 1.5;
+      min-height: 100dvh;
+      caret-color: var(--brand-forest);
+    }
+
+    .lucide {
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 1.8;
+      flex-shrink: 0;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+      text-underline-offset: 3px;
+    }
+
+    button,
+    input {
+      font: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--brand-forest);
+      outline-offset: 2px;
+    }
+
+    /* Split Editorial Layout */
+    .auth-layout {
+      display: grid;
+      grid-template-columns: minmax(460px, 50%) 1fr;
+      min-height: 100dvh;
+      width: 100%;
+    }
+
+    /* Left Editorial Photography Panel */
+    .showcase-column {
+      padding: 16px;
+      display: flex;
+    }
+
+    .showcase-frame {
+      position: sticky;
+      top: 16px;
+      width: 100%;
+      height: calc(100dvh - 32px);
+      min-height: 580px;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      background-color: #263624;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      isolation: isolate;
+    }
+
+    .showcase-photo {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 46%;
+      z-index: -2;
+      display: block;
+    }
+
+    .showcase-scrim {
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background:
+        linear-gradient(180deg,
+          rgba(20, 31, 19, 0.54) 0%,
+          rgba(20, 31, 19, 0.1) 24%,
+          rgba(20, 31, 19, 0) 50%,
+          rgba(20, 31, 19, 0.45) 76%,
+          rgba(17, 27, 16, 0.88) 100%);
+      pointer-events: none;
+    }
+
+    .showcase-top {
+      padding: 28px 32px;
+      display: flex;
+      align-items: center;
+    }
+
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      border-radius: 999px;
+      transition: opacity 0.2s ease;
+    }
+
+    .brand-link:hover {
+      opacity: 0.9;
+    }
+
+    .brand-logo {
+      width: 46px;
+      height: 46px;
+      object-fit: contain;
+      filter: drop-shadow(0 4px 12px rgba(17, 27, 16, 0.26));
+    }
+
+    .brand-wordmark {
+      font-family: var(--font-display);
+      font-size: 1.375rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--ink-inverse);
+      line-height: 1;
+    }
+
+    .showcase-bottom {
+      padding: 32px 36px 36px;
+    }
+
+    .story-heading {
+      font-family: var(--font-display);
+      font-size: clamp(1.625rem, 2.2vw, 2.125rem);
+      font-weight: 600;
+      line-height: 1.14;
+      letter-spacing: -0.025em;
+      color: var(--ink-inverse);
+      text-wrap: balance;
+      max-width: 19ch;
+      margin-bottom: 10px;
+    }
+
+    .story-copy {
+      font-size: 0.9375rem;
+      line-height: 1.55;
+      color: var(--ink-inverse-soft);
+      max-width: 40ch;
+    }
+
+    /* Right Auth Workspace */
+    .form-column {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 28px clamp(24px, 5vw, 56px);
+      min-height: 100dvh;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      width: 100%;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      padding: 8px 12px 8px 8px;
+      margin-left: -8px;
+      border-radius: var(--radius-sm);
+      transition: color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .back-link .lucide {
+      width: 16px;
+      height: 16px;
+      transition: transform 0.25s var(--ease-out-expo);
+    }
+
+    .back-link:hover {
+      color: var(--ink-primary);
+      background-color: var(--surface-well);
+    }
+
+    .back-link:hover .lucide {
+      transform: translateX(-2px);
+    }
+
+    .form-workspace {
+      width: 100%;
+      max-width: 396px;
+      margin: auto;
+      padding: 36px 0;
+    }
+
+    .auth-view {
+      animation: viewEnter 0.35s var(--ease-out-expo);
+    }
+
+    .auth-view[hidden] {
+      display: none;
+    }
+
+    @keyframes viewEnter {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .form-header {
+      margin-bottom: 28px;
+    }
+
+    .form-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.875rem, 2.6vw, 2.25rem);
+      font-weight: 600;
+      line-height: 1.12;
+      letter-spacing: -0.028em;
+      color: var(--ink-primary);
+      text-wrap: balance;
+      margin-bottom: 8px;
+    }
+
+    .form-subtitle {
+      font-size: 0.9375rem;
+      line-height: 1.55;
+      color: var(--ink-secondary);
+    }
+
+    /* Status Feedback */
+    .status-banner {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      font-size: 0.875rem;
+      line-height: 1.45;
+      margin-bottom: 20px;
+      border: 1px solid transparent;
+    }
+
+    .status-banner[hidden] {
+      display: none;
+    }
+
+    .status-banner .lucide {
+      width: 17px;
+      height: 17px;
+      margin-top: 2px;
+    }
+
+    .status-banner[data-tone="error"] {
+      background-color: var(--error-bg);
+      border-color: var(--error-border);
+      color: var(--error-ink);
+    }
+
+    .status-banner[data-tone="success"] {
+      background-color: var(--success-bg);
+      border-color: var(--success-border);
+      color: var(--success-ink);
+    }
+
+    .status-banner[data-tone="info"] {
+      background-color: var(--info-bg);
+      border-color: var(--info-border);
+      color: var(--info-ink);
+    }
+
+    /* Form Controls */
+    .auth-form {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .label-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .field-label {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--ink-primary);
+    }
+
+    .text-action-btn {
+      background: none;
+      border: 0;
+      padding: 0;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: var(--brand-forest);
+      cursor: pointer;
+      text-decoration: underline;
+      text-decoration-color: rgba(42, 64, 40, 0.3);
+      text-underline-offset: 3px;
+      transition: color 0.18s ease, text-decoration-color 0.18s ease;
+    }
+
+    .text-action-btn:hover {
+      color: var(--brand-forest-hover);
+      text-decoration-color: var(--brand-forest-hover);
+    }
+
+    .input-shell {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-icon {
+      position: absolute;
+      left: 14px;
+      color: var(--ink-muted);
+      pointer-events: none;
+      display: inline-flex;
+      transition: color 0.18s ease;
+    }
+
+    .input-icon .lucide {
+      width: 18px;
+      height: 18px;
+    }
+
+    .field-input {
+      width: 100%;
+      height: 48px;
+      padding: 0 14px 0 44px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-hairline);
+      background-color: var(--surface-elevated);
+      color: var(--ink-primary);
+      font-size: 0.9375rem;
+      transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .field-input.has-trailing {
+      padding-right: 46px;
+    }
+
+    .field-input::placeholder {
+      color: #828E7E;
+    }
+
+    .field-input:hover:not(:focus):not(:disabled) {
+      border-color: var(--border-strong);
+      background-color: #FFFFFF;
+    }
+
+    .field-input:focus {
+      outline: none;
+      border-color: var(--brand-forest);
+      background-color: #FFFFFF;
+      box-shadow: 0 0 0 3px var(--focus-ring);
+    }
+
+    .input-shell:focus-within .input-icon {
+      color: var(--brand-forest);
+    }
+
+    .field-group.has-error .field-input {
+      border-color: var(--error-ink);
+      background-color: #FFFCFB;
+    }
+
+    .field-group.has-error .field-input:focus {
+      box-shadow: 0 0 0 3px rgba(158, 51, 37, 0.14);
+    }
+
+    .field-group.has-error .input-icon {
+      color: var(--error-ink);
+    }
+
+    .password-toggle {
+      position: absolute;
+      right: 6px;
+      width: 36px;
+      height: 36px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--ink-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: color 0.18s ease, background-color 0.18s ease;
+    }
+
+    .password-toggle:hover {
+      color: var(--ink-primary);
+      background-color: var(--surface-well);
+    }
+
+    .password-toggle .lucide {
+      width: 18px;
+      height: 18px;
+    }
+
+    .field-error {
+      font-size: 0.8125rem;
+      color: var(--error-ink);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      line-height: 1.4;
+    }
+
+    .field-error[hidden] {
+      display: none;
+    }
+
+    .field-error .lucide {
+      width: 14px;
+      height: 14px;
+    }
+
+    /* Checkbox */
+    .checkbox-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      user-select: none;
+      font-size: 0.875rem;
+      color: var(--ink-secondary);
+      width: fit-content;
+    }
+
+    .checkbox-label:hover {
+      color: var(--ink-primary);
+    }
+
+    .checkbox-native {
+      position: absolute;
+      opacity: 0;
+      width: 1px;
+      height: 1px;
+      pointer-events: none;
+    }
+
+    .checkbox-box {
+      width: 18px;
+      height: 18px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background-color: var(--surface-elevated);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink-inverse);
+      transition: background-color 0.16s ease, border-color 0.16s ease;
+    }
+
+    .checkbox-box .lucide {
+      width: 12px;
+      height: 12px;
+      stroke-width: 2.6;
+      opacity: 0;
+      transform: scale(0.75);
+      transition: opacity 0.16s ease, transform 0.2s var(--ease-out-expo);
+    }
+
+    .checkbox-native:checked + .checkbox-box {
+      background-color: var(--brand-forest);
+      border-color: var(--brand-forest);
+    }
+
+    .checkbox-native:checked + .checkbox-box .lucide {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .checkbox-native:focus-visible + .checkbox-box {
+      outline: 2px solid var(--brand-forest);
+      outline-offset: 2px;
+    }
+
+    /* Primary Button */
+    .primary-btn {
+      margin-top: 6px;
+      height: 48px;
+      width: 100%;
+      padding: 0 20px;
+      border: 0;
+      border-radius: var(--radius-md);
+      background-color: var(--brand-forest);
+      color: var(--ink-inverse);
+      font-size: 0.9375rem;
+      font-weight: 600;
+      letter-spacing: -0.005em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      cursor: pointer;
+      transition: background-color 0.2s ease, transform 0.2s var(--ease-out-expo), opacity 0.2s ease;
+    }
+
+    .primary-btn:hover:not(:disabled) {
+      background-color: var(--brand-forest-hover);
+    }
+
+    .primary-btn:active:not(:disabled) {
+      background-color: var(--brand-forest-active);
+      transform: translateY(1px);
+    }
+
+    .primary-btn:disabled {
+      opacity: 0.72;
+      cursor: not-allowed;
+    }
+
+    .primary-btn .lucide {
+      width: 17px;
+      height: 17px;
+      transition: transform 0.25s var(--ease-out-expo);
+    }
+
+    .primary-btn:hover:not(:disabled) .btn-arrow {
+      transform: translateX(3px);
+    }
+
+    .btn-spinner {
+      display: none;
+      animation: spin 0.9s linear infinite;
+    }
+
+    .primary-btn.is-loading .btn-spinner {
+      display: inline-flex;
+    }
+
+    .primary-btn.is-loading .btn-arrow {
+      display: none;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Single Account Switch Prompt */
+    .auth-switch {
+      margin-top: 24px;
+      font-size: 0.875rem;
+      color: var(--ink-secondary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .auth-switch-link {
+      font-weight: 600;
+      color: var(--brand-forest);
+      text-decoration: underline;
+      text-decoration-color: rgba(42, 64, 40, 0.32);
+      text-underline-offset: 3px;
+      transition: color 0.18s ease, text-decoration-color 0.18s ease;
+    }
+
+    .auth-switch-link:hover {
+      color: var(--brand-forest-hover);
+      text-decoration-color: var(--brand-forest-hover);
+    }
+
+    .secondary-ghost-btn {
+      margin-top: 12px;
+      height: 44px;
+      width: 100%;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-hairline);
+      background-color: transparent;
+      color: var(--ink-secondary);
+      font-size: 0.875rem;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+    }
+
+    .secondary-ghost-btn:hover {
+      background-color: var(--surface-well);
+      border-color: var(--border-strong);
+      color: var(--ink-primary);
+    }
+
+    .secondary-ghost-btn .lucide {
+      width: 16px;
+      height: 16px;
+    }
+
+    /* Quiet Footer */
+    .form-footer {
+      font-size: 0.8125rem;
+      color: var(--ink-muted);
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .auth-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .showcase-column {
+        padding: 12px 12px 0;
+      }
+
+      .showcase-frame {
+        position: relative;
+        top: 0;
+        height: 240px;
+        min-height: 220px;
+        border-radius: 16px;
+      }
+
+      .showcase-scrim {
+        background:
+          linear-gradient(180deg,
+            rgba(20, 31, 19, 0.72) 0%,
+            rgba(20, 31, 19, 0.22) 36%,
+            rgba(20, 31, 19, 0.12) 56%,
+            rgba(17, 27, 16, 0.88) 100%);
+      }
+
+      .showcase-top {
+        padding: 18px 20px;
+      }
+
+      .brand-logo {
+        width: 40px;
+        height: 40px;
+      }
+
+      .brand-wordmark {
+        font-size: 1.2rem;
+      }
+
+      .showcase-bottom {
+        padding: 20px;
+      }
+
+      .story-heading {
+        font-size: 1.375rem;
+        max-width: 26ch;
+        margin-bottom: 0;
+      }
+
+      .story-copy {
+        display: none;
+      }
+
+      .form-column {
+        min-height: auto;
+        padding: 18px 20px 28px;
+        gap: 20px;
+      }
+
+      .form-workspace {
+        padding: 8px 0 16px;
+        margin: 0 auto;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .showcase-frame {
+        height: 200px;
+        min-height: 190px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="auth-layout">
+    <!-- Left Botanical Editorial Photo -->
+    <aside class="showcase-column" aria-label="BLAGSH bakery">
+      <div class="showcase-frame">
+        <img
+          class="showcase-photo"
+          src="assets/muffiness-hero.jpg"
+          alt="Three freshly baked golden moringa and mung bean muffins on a sage stoneware plate with fresh moringa leaves and mung beans"
+          fetchpriority="high"
+        >
+        <div class="showcase-scrim" aria-hidden="true"></div>
+
+        <div class="showcase-top">
+          <a href="index.html" class="brand-link" aria-label="BLAGSH home">
+            <img src="assets/muffiness-logo.png" alt="BLAGSH logo" class="brand-logo" width="46" height="46">
+            <span class="brand-wordmark">BLAGSH</span>
+          </a>
+        </div>
+
+        <div class="showcase-bottom">
+          <h2 class="story-heading">Wholesome muffins, baked fresh with real greens.</h2>
+          <p class="story-copy">Folded with fresh moringa leaves and earthy mung beans for a warm, golden crumb.</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Right Sign In Workspace -->
+    <section class="form-column" aria-label="Sign in">
+      <header class="top-bar">
+        <a href="index.html" class="back-link">
+          <i data-lucide="arrow-left" aria-hidden="true"></i>
+          <span>Back to bakery</span>
+        </a>
+      </header>
+
+      <div class="form-workspace">
+        <!-- Sign In View -->
+        <div class="auth-view" id="signin-view">
+          <div class="form-header">
+            <h1 class="form-title">Welcome back</h1>
+            <p class="form-subtitle">Sign in to order fresh muffins or check your orders.</p>
+          </div>
+
+          <div class="status-banner" id="form-status" role="alert" aria-live="polite" hidden>
+            <i data-lucide="alert-circle" aria-hidden="true"></i>
+            <span></span>
+          </div>
+
+          <form class="auth-form" id="login-form" novalidate>
+            <div class="field-group" id="email-group">
+              <label class="field-label" for="email">Email address</label>
+              <div class="input-shell">
+                <span class="input-icon" aria-hidden="true">
+                  <i data-lucide="mail"></i>
+                </span>
+                <input
+                  class="field-input"
+                  id="email"
+                  name="email"
+                  type="email"
+                  inputmode="email"
+                  autocomplete="email"
+                  spellcheck="false"
+                  enterkeyhint="next"
+                  placeholder="you@example.com"
+                  aria-describedby="email-error"
+                  required
+                >
+              </div>
+              <p class="field-error" id="email-error" hidden>
+                <i data-lucide="alert-circle" aria-hidden="true"></i>
+                <span></span>
+              </p>
+            </div>
+
+            <div class="field-group" id="password-group">
+              <div class="label-row">
+                <label class="field-label" for="password">Password</label>
+                <button type="button" class="text-action-btn" id="open-reset-btn">Forgot password?</button>
+              </div>
+              <div class="input-shell">
+                <span class="input-icon" aria-hidden="true">
+                  <i data-lucide="lock"></i>
+                </span>
+                <input
+                  class="field-input has-trailing"
+                  id="password"
+                  name="password"
+                  type="password"
+                  autocomplete="current-password"
+                  enterkeyhint="done"
+                  placeholder="Enter your password"
+                  aria-describedby="password-error"
+                  required
+                >
+                <button
+                  type="button"
+                  class="password-toggle"
+                  id="toggle-password"
+                  aria-label="Show password"
+                  aria-pressed="false"
+                >
+                  <i data-lucide="eye" aria-hidden="true"></i>
+                </button>
+              </div>
+              <p class="field-error" id="password-error" hidden>
+                <i data-lucide="alert-circle" aria-hidden="true"></i>
+                <span></span>
+              </p>
+            </div>
+
+            <label class="checkbox-label" for="remember">
+              <input class="checkbox-native" id="remember" name="remember" type="checkbox">
+              <span class="checkbox-box" aria-hidden="true">
+                <i data-lucide="check"></i>
+              </span>
+              <span>Keep me signed in</span>
+            </label>
+
+            <button type="submit" class="primary-btn" id="submit-btn">
+              <span class="btn-spinner" aria-hidden="true">
+                <i data-lucide="loader-circle"></i>
+              </span>
+              <span id="submit-label">Sign in</span>
+              <i data-lucide="arrow-right" class="btn-arrow" aria-hidden="true"></i>
+            </button>
+          </form>
+
+          <p class="auth-switch">
+            <span>New to BLAGSH?</span>
+            <a href="signup.html" class="auth-switch-link" id="signup-switch-link">Create an account</a>
+          </p>
+        </div>
+
+        <!-- Inline Password Reset View -->
+        <div class="auth-view" id="reset-view" hidden>
+          <div class="form-header">
+            <h1 class="form-title">Reset your password</h1>
+            <p class="form-subtitle">Enter your account email and we will send reset instructions.</p>
+          </div>
+
+          <div class="status-banner" id="reset-status" role="alert" aria-live="polite" hidden>
+            <i data-lucide="check-circle-2" aria-hidden="true"></i>
+            <span></span>
+          </div>
+
+          <form class="auth-form" id="reset-form" novalidate>
+            <div class="field-group" id="reset-email-group">
+              <label class="field-label" for="reset-email">Email address</label>
+              <div class="input-shell">
+                <span class="input-icon" aria-hidden="true">
+                  <i data-lucide="mail"></i>
+                </span>
+                <input
+                  class="field-input"
+                  id="reset-email"
+                  name="reset_email"
+                  type="email"
+                  inputmode="email"
+                  autocomplete="email"
+                  spellcheck="false"
+                  enterkeyhint="send"
+                  placeholder="you@example.com"
+                  aria-describedby="reset-email-error"
+                  required
+                >
+              </div>
+              <p class="field-error" id="reset-email-error" hidden>
+                <i data-lucide="alert-circle" aria-hidden="true"></i>
+                <span></span>
+              </p>
+            </div>
+
+            <button type="submit" class="primary-btn" id="reset-submit-btn">
+              <span class="btn-spinner" aria-hidden="true">
+                <i data-lucide="loader-circle"></i>
+              </span>
+              <span id="reset-submit-label">Send reset instructions</span>
+              <i data-lucide="send" class="btn-arrow" aria-hidden="true"></i>
+            </button>
+          </form>
+
+          <button type="button" class="secondary-ghost-btn" id="back-to-signin-btn">
+            <i data-lucide="arrow-left" aria-hidden="true"></i>
+            <span>Back to sign in</span>
+          </button>
+        </div>
+      </div>
+
+      <footer class="form-footer">
+        <span>&copy; 2026 BLAGSH</span>
+      </footer>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const AUTH_CONFIG = {
+        loginEndpoint: '/api/auth/login',
+        resetEndpoint: '/api/auth/forgot-password',
+        routes: {
+          admin: 'admin/dashboard.html',
+          customer: 'client/home.html'
+        }
+      };
+
+      const urlParams = new URLSearchParams(window.location.search);
+      const rawNext = urlParams.get('next') || '';
+      const safeNext =
+        rawNext && !rawNext.startsWith('http') && !rawNext.startsWith('//') && !rawNext.includes('..')
+          ? rawNext.replace(/^\/+/, '')
+          : '';
+      if (safeNext) {
+        const signupLink = document.getElementById('signup-switch-link');
+        if (signupLink) signupLink.href = 'signup.html?next=' + encodeURIComponent(safeNext);
+      }
+
+      function refreshIcons() {
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons({
+            attrs: {
+              'stroke-width': 1.8,
+              'stroke-linecap': 'round',
+              'stroke-linejoin': 'round'
+            }
+          });
+        }
+      }
+      refreshIcons();
+
+      const signinView = document.getElementById('signin-view');
+      const resetView = document.getElementById('reset-view');
+      const openResetBtn = document.getElementById('open-reset-btn');
+      const backToSigninBtn = document.getElementById('back-to-signin-btn');
+
+      const emailInput = document.getElementById('email');
+      const passwordInput = document.getElementById('password');
+      const rememberInput = document.getElementById('remember');
+      const resetEmailInput = document.getElementById('reset-email');
+
+      const emailGroup = document.getElementById('email-group');
+      const emailError = document.getElementById('email-error');
+      const passwordGroup = document.getElementById('password-group');
+      const passwordError = document.getElementById('password-error');
+      const formStatus = document.getElementById('form-status');
+
+      const resetEmailGroup = document.getElementById('reset-email-group');
+      const resetEmailError = document.getElementById('reset-email-error');
+      const resetStatus = document.getElementById('reset-status');
+
+      const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+      function setFieldError(group, errorEl, message) {
+        group.classList.add('has-error');
+        errorEl.querySelector('span').textContent = message;
+        errorEl.hidden = false;
+        const input = group.querySelector('input');
+        if (input) input.setAttribute('aria-invalid', 'true');
+      }
+
+      function clearFieldError(group, errorEl) {
+        group.classList.remove('has-error');
+        errorEl.hidden = true;
+        const input = group.querySelector('input');
+        if (input) input.removeAttribute('aria-invalid');
+      }
+
+      function showBanner(bannerEl, tone, message) {
+        const iconMap = {
+          error: 'alert-circle',
+          success: 'check-circle-2',
+          info: 'info'
+        };
+        bannerEl.dataset.tone = tone;
+        const iconHost = bannerEl.querySelector('svg, i');
+        const msgEl = bannerEl.querySelector('span');
+        if (iconHost) {
+          const freshIcon = document.createElement('i');
+          freshIcon.setAttribute('data-lucide', iconMap[tone] || 'info');
+          freshIcon.setAttribute('aria-hidden', 'true');
+          iconHost.replaceWith(freshIcon);
+        }
+        msgEl.textContent = message;
+        bannerEl.hidden = false;
+        refreshIcons();
+      }
+
+      function clearBanner(bannerEl) {
+        bannerEl.hidden = true;
+      }
+
+      function setButtonLoading(btn, labelEl, isLoading, defaultText, loadingText) {
+        btn.disabled = isLoading;
+        btn.classList.toggle('is-loading', isLoading);
+        labelEl.textContent = isLoading ? loadingText : defaultText;
+      }
+
+      // View toggle
+      openResetBtn.addEventListener('click', () => {
+        if (emailInput.value.trim()) {
+          resetEmailInput.value = emailInput.value.trim();
+        }
+        signinView.hidden = true;
+        resetView.hidden = false;
+        clearBanner(resetStatus);
+        clearFieldError(resetEmailGroup, resetEmailError);
+        resetEmailInput.focus();
+      });
+
+      backToSigninBtn.addEventListener('click', () => {
+        resetView.hidden = true;
+        signinView.hidden = false;
+        emailInput.focus();
+      });
+
+      // Password toggle
+      const togglePasswordBtn = document.getElementById('toggle-password');
+      togglePasswordBtn.addEventListener('click', () => {
+        const showText = passwordInput.type === 'password';
+        passwordInput.type = showText ? 'text' : 'password';
+        togglePasswordBtn.setAttribute('aria-pressed', String(showText));
+        togglePasswordBtn.setAttribute('aria-label', showText ? 'Hide password' : 'Show password');
+        togglePasswordBtn.innerHTML = showText
+          ? '<i data-lucide="eye-off" aria-hidden="true"></i>'
+          : '<i data-lucide="eye" aria-hidden="true"></i>';
+        refreshIcons();
+      });
+
+      emailInput.addEventListener('input', () => {
+        clearFieldError(emailGroup, emailError);
+        clearBanner(formStatus);
+      });
+
+      passwordInput.addEventListener('input', () => {
+        clearFieldError(passwordGroup, passwordError);
+        clearBanner(formStatus);
+      });
+
+      resetEmailInput.addEventListener('input', () => {
+        clearFieldError(resetEmailGroup, resetEmailError);
+        clearBanner(resetStatus);
+      });
+
+      // Sign In submission
+      const loginForm = document.getElementById('login-form');
+      const submitBtn = document.getElementById('submit-btn');
+      const submitLabel = document.getElementById('submit-label');
+
+      loginForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        clearBanner(formStatus);
+
+        const email = emailInput.value.trim();
+        const password = passwordInput.value;
+        let isValid = true;
+
+        if (!email) {
+          setFieldError(emailGroup, emailError, 'Enter your email address.');
+          isValid = false;
+        } else if (!EMAIL_REGEX.test(email)) {
+          setFieldError(emailGroup, emailError, 'Enter a valid email address such as name@example.com.');
+          isValid = false;
+        }
+
+        if (!password) {
+          setFieldError(passwordGroup, passwordError, 'Enter your password.');
+          isValid = false;
+        } else if (password.length < 6) {
+          setFieldError(passwordGroup, passwordError, 'Passwords are at least 6 characters long.');
+          isValid = false;
+        }
+
+        if (!isValid) {
+          const firstInvalid = loginForm.querySelector('[aria-invalid="true"]');
+          if (firstInvalid) firstInvalid.focus();
+          return;
+        }
+
+        setButtonLoading(submitBtn, submitLabel, true, 'Sign in', 'Signing in...');
+
+        try {
+          if (window.location.protocol === 'file:') {
+            await new Promise((resolve) => setTimeout(resolve, 400));
+            showBanner(
+              formStatus,
+              'info',
+              'Sign-in is not available in offline preview. Please open BLAGSH through the live site.'
+            );
+            return;
+          }
+
+          const response = await fetch(AUTH_CONFIG.loginEndpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'same-origin',
+            body: JSON.stringify({
+              email,
+              password,
+              remember: rememberInput.checked
+            })
+          });
+
+          const data = await response.json().catch(() => ({}));
+
+          if (!response.ok) {
+            const msg = data.error || data.message || 'We could not match that email and password. Check your details and try again.';
+            showBanner(formStatus, 'error', msg);
+            return;
+          }
+
+          const role = data.account?.role || data.role || 'customer';
+          const destination = role === 'admin'
+            ? (safeNext && safeNext.startsWith('admin/') ? safeNext : AUTH_CONFIG.routes.admin)
+            : (safeNext && !safeNext.startsWith('admin/') ? safeNext : AUTH_CONFIG.routes.customer);
+
+          showBanner(formStatus, 'success', 'Signed in. Taking you to BLAGSH...');
+          setTimeout(() => {
+            window.location.href = destination;
+          }, 300);
+        } catch (err) {
+          showBanner(
+            formStatus,
+            'error',
+            'Unable to connect right now. Check your internet connection and try again.'
+          );
+        } finally {
+          setButtonLoading(submitBtn, submitLabel, false, 'Sign in', 'Signing in...');
+        }
+      });
+
+      // Reset submission
+      const resetForm = document.getElementById('reset-form');
+      const resetSubmitBtn = document.getElementById('reset-submit-btn');
+      const resetSubmitLabel = document.getElementById('reset-submit-label');
+
+      resetForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        clearBanner(resetStatus);
+
+        const email = resetEmailInput.value.trim();
+        if (!email || !EMAIL_REGEX.test(email)) {
+          setFieldError(resetEmailGroup, resetEmailError, 'Enter the valid email address linked to your account.');
+          resetEmailInput.focus();
+          return;
+        }
+
+        setButtonLoading(resetSubmitBtn, resetSubmitLabel, true, 'Send reset instructions', 'Sending...');
+
+        try {
+          if (window.location.protocol === 'file:') {
+            await new Promise((resolve) => setTimeout(resolve, 400));
+            showBanner(
+              resetStatus,
+              'success',
+              'If an account exists for ' + email + ', we will send instructions to reset your password.'
+            );
+            return;
+          }
+
+          const response = await fetch(AUTH_CONFIG.resetEndpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email })
+          });
+
+          if (!response.ok) {
+            const data = await response.json().catch(() => ({}));
+            showBanner(resetStatus, 'error', data.error || 'Could not process your request right now. Please try again.');
+            return;
+          }
+
+          showBanner(
+            resetStatus,
+            'success',
+            'If an account exists for ' + email + ', we sent instructions to reset your password.'
+          );
+        } catch (err) {
+          showBanner(resetStatus, 'error', 'Unable to connect right now. Check your internet connection and try again.');
+        } finally {
+          setButtonLoading(resetSubmitBtn, resetSubmitLabel, false, 'Send reset instructions', 'Sending...');
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

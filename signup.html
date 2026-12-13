@@ -1,0 +1,1358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Create your BLAGSH account to order fresh moringa and mung bean muffins and track your orders.">
+  <meta name="theme-color" content="#F7F4ED">
+  <title>Create account | BLAGSH</title>
+  <link rel="icon" type="image/png" href="assets/muffiness-logo.png">
+
+  <!-- Google Fonts: Bricolage Grotesque (Display) + Figtree (UI & Body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Lucide Icons (Rounded stroke geometry) -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    :root {
+      --bg-paper: #F7F4ED;
+      --surface-elevated: #FCFBF7;
+      --surface-well: #EDEAE1;
+
+      --ink-primary: #1C291B;
+      --ink-secondary: #4D5B4A;
+      --ink-muted: #6C7968;
+      --ink-inverse: #FCFBF7;
+      --ink-inverse-soft: rgba(252, 251, 247, 0.84);
+
+      --brand-forest: #2A4028;
+      --brand-forest-hover: #1E301C;
+      --brand-forest-active: #162415;
+      --brand-sage: #758A6B;
+      --brand-pistachio: #B6D4A1;
+      --accent-crust: #B0693B;
+
+      --border-hairline: rgba(28, 41, 27, 0.12);
+      --border-strong: rgba(28, 41, 27, 0.24);
+      --focus-ring: rgba(42, 64, 40, 0.15);
+
+      --error-ink: #9E3325;
+      --error-bg: #FCF0ED;
+      --error-border: rgba(158, 51, 37, 0.28);
+
+      --success-ink: #245730;
+      --success-bg: #EBF5ED;
+      --success-border: rgba(36, 87, 48, 0.26);
+
+      --info-ink: #2A4028;
+      --info-bg: #EAF0E5;
+      --info-border: rgba(42, 64, 40, 0.22);
+
+      --font-display: 'Bricolage Grotesque', system-ui, -apple-system, sans-serif;
+      --font-sans: 'Figtree', system-ui, -apple-system, sans-serif;
+
+      --radius-sm: 10px;
+      --radius-md: 12px;
+      --radius-lg: 20px;
+      --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    ::selection {
+      background-color: #D5E6C7;
+      color: var(--ink-primary);
+    }
+
+    html {
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+      scrollbar-color: rgba(117, 138, 107, 0.45) var(--bg-paper);
+      scrollbar-width: thin;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      font-variant-numeric: tabular-nums;
+      background-color: var(--bg-paper);
+      color: var(--ink-primary);
+      line-height: 1.5;
+      min-height: 100dvh;
+      caret-color: var(--brand-forest);
+    }
+
+    .lucide {
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 1.8;
+      flex-shrink: 0;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+      text-underline-offset: 3px;
+    }
+
+    button,
+    input,
+    textarea {
+      font: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--brand-forest);
+      outline-offset: 2px;
+    }
+
+    /* Split Editorial Layout */
+    .auth-layout {
+      display: grid;
+      grid-template-columns: minmax(460px, 50%) 1fr;
+      min-height: 100dvh;
+      width: 100%;
+    }
+
+    /* Left Editorial Photography Panel */
+    .showcase-column {
+      padding: 16px;
+      display: flex;
+    }
+
+    .showcase-frame {
+      position: sticky;
+      top: 16px;
+      width: 100%;
+      height: calc(100dvh - 32px);
+      min-height: 580px;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      background-color: #263624;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      isolation: isolate;
+    }
+
+    .showcase-photo {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 48%;
+      z-index: -2;
+      display: block;
+    }
+
+    .showcase-scrim {
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background:
+        linear-gradient(180deg,
+          rgba(20, 31, 19, 0.54) 0%,
+          rgba(20, 31, 19, 0.1) 24%,
+          rgba(20, 31, 19, 0) 50%,
+          rgba(20, 31, 19, 0.45) 76%,
+          rgba(17, 27, 16, 0.88) 100%);
+      pointer-events: none;
+    }
+
+    .showcase-top {
+      padding: 28px 32px;
+      display: flex;
+      align-items: center;
+    }
+
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      border-radius: 999px;
+      transition: opacity 0.2s ease;
+    }
+
+    .brand-link:hover {
+      opacity: 0.9;
+    }
+
+    .brand-logo {
+      width: 46px;
+      height: 46px;
+      object-fit: contain;
+      filter: drop-shadow(0 4px 12px rgba(17, 27, 16, 0.26));
+    }
+
+    .brand-wordmark {
+      font-family: var(--font-display);
+      font-size: 1.375rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--ink-inverse);
+      line-height: 1;
+    }
+
+    .showcase-bottom {
+      padding: 32px 36px 36px;
+    }
+
+    .story-heading {
+      font-family: var(--font-display);
+      font-size: clamp(1.625rem, 2.2vw, 2.125rem);
+      font-weight: 600;
+      line-height: 1.14;
+      letter-spacing: -0.025em;
+      color: var(--ink-inverse);
+      text-wrap: balance;
+      max-width: 19ch;
+      margin-bottom: 10px;
+    }
+
+    .story-copy {
+      font-size: 0.9375rem;
+      line-height: 1.55;
+      color: var(--ink-inverse-soft);
+      max-width: 40ch;
+    }
+
+    /* Right Registration Workspace */
+    .form-column {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 28px clamp(24px, 5vw, 56px);
+      min-height: 100dvh;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      width: 100%;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      padding: 8px 12px 8px 8px;
+      margin-left: -8px;
+      border-radius: var(--radius-sm);
+      transition: color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .back-link .lucide {
+      width: 16px;
+      height: 16px;
+      transition: transform 0.25s var(--ease-out-expo);
+    }
+
+    .back-link:hover {
+      color: var(--ink-primary);
+      background-color: var(--surface-well);
+    }
+
+    .back-link:hover .lucide {
+      transform: translateX(-2px);
+    }
+
+    .form-workspace {
+      width: 100%;
+      max-width: 404px;
+      margin: auto;
+      padding: 28px 0;
+    }
+
+    .form-header {
+      margin-bottom: 24px;
+    }
+
+    .form-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.875rem, 2.6vw, 2.25rem);
+      font-weight: 600;
+      line-height: 1.12;
+      letter-spacing: -0.028em;
+      color: var(--ink-primary);
+      text-wrap: balance;
+      margin-bottom: 8px;
+    }
+
+    .form-subtitle {
+      font-size: 0.9375rem;
+      line-height: 1.55;
+      color: var(--ink-secondary);
+    }
+
+    /* Status Feedback */
+    .status-banner {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      font-size: 0.875rem;
+      line-height: 1.45;
+      margin-bottom: 20px;
+      border: 1px solid transparent;
+    }
+
+    .status-banner[hidden] {
+      display: none;
+    }
+
+    .status-banner .lucide {
+      width: 17px;
+      height: 17px;
+      margin-top: 2px;
+    }
+
+    .status-banner[data-tone="error"] {
+      background-color: var(--error-bg);
+      border-color: var(--error-border);
+      color: var(--error-ink);
+    }
+
+    .status-banner[data-tone="success"] {
+      background-color: var(--success-bg);
+      border-color: var(--success-border);
+      color: var(--success-ink);
+    }
+
+    .status-banner[data-tone="info"] {
+      background-color: var(--info-bg);
+      border-color: var(--info-border);
+      color: var(--info-ink);
+    }
+
+    /* Form Controls */
+    .auth-form {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-label {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--ink-primary);
+    }
+
+    .input-shell {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-shell.is-textarea {
+      align-items: flex-start;
+    }
+
+    .input-icon {
+      position: absolute;
+      left: 14px;
+      color: var(--ink-muted);
+      pointer-events: none;
+      display: inline-flex;
+      transition: color 0.18s ease;
+    }
+
+    .input-shell.is-textarea .input-icon {
+      top: 14px;
+    }
+
+    .input-icon .lucide {
+      width: 18px;
+      height: 18px;
+    }
+
+    .field-input {
+      width: 100%;
+      height: 46px;
+      padding: 0 14px 0 43px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-hairline);
+      background-color: var(--surface-elevated);
+      color: var(--ink-primary);
+      font-size: 0.9375rem;
+      transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .field-textarea {
+      width: 100%;
+      min-height: 74px;
+      padding: 11px 14px 11px 43px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-hairline);
+      background-color: var(--surface-elevated);
+      color: var(--ink-primary);
+      font-size: 0.9375rem;
+      line-height: 1.45;
+      resize: vertical;
+      transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .field-input.has-trailing {
+      padding-right: 44px;
+    }
+
+    .field-input::placeholder,
+    .field-textarea::placeholder {
+      color: #828E7E;
+    }
+
+    .field-input:hover:not(:focus):not(:disabled),
+    .field-textarea:hover:not(:focus):not(:disabled) {
+      border-color: var(--border-strong);
+      background-color: #FFFFFF;
+    }
+
+    .field-input:focus,
+    .field-textarea:focus {
+      outline: none;
+      border-color: var(--brand-forest);
+      background-color: #FFFFFF;
+      box-shadow: 0 0 0 3px var(--focus-ring);
+    }
+
+    .input-shell:focus-within .input-icon {
+      color: var(--brand-forest);
+    }
+
+    .field-group.has-error .field-input,
+    .field-group.has-error .field-textarea {
+      border-color: var(--error-ink);
+      background-color: #FFFCFB;
+    }
+
+    .field-group.has-error .field-input:focus,
+    .field-group.has-error .field-textarea:focus {
+      box-shadow: 0 0 0 3px rgba(158, 51, 37, 0.14);
+    }
+
+    .field-group.has-error .input-icon {
+      color: var(--error-ink);
+    }
+
+    .password-toggle {
+      position: absolute;
+      right: 5px;
+      width: 34px;
+      height: 34px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--ink-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: color 0.18s ease, background-color 0.18s ease;
+    }
+
+    .password-toggle:hover {
+      color: var(--ink-primary);
+      background-color: var(--surface-well);
+    }
+
+    .password-toggle .lucide {
+      width: 17px;
+      height: 17px;
+    }
+
+    .field-error {
+      font-size: 0.8125rem;
+      color: var(--error-ink);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      line-height: 1.4;
+    }
+
+    .field-error[hidden] {
+      display: none;
+    }
+
+    .field-error .lucide {
+      width: 14px;
+      height: 14px;
+    }
+
+    /* Progressive Strength Meter (revealed only once typing) */
+    .strength-meter {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-top: 2px;
+    }
+
+    .strength-meter[hidden] {
+      display: none;
+    }
+
+    .strength-bars {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .strength-bar {
+      height: 3px;
+      border-radius: 999px;
+      background-color: rgba(28, 41, 27, 0.1);
+      transition: background-color 0.25s ease;
+    }
+
+    .strength-meter[data-level="1"] .strength-bar:nth-child(-n+1) {
+      background-color: var(--error-ink);
+    }
+
+    .strength-meter[data-level="2"] .strength-bar:nth-child(-n+2) {
+      background-color: var(--accent-crust);
+    }
+
+    .strength-meter[data-level="3"] .strength-bar:nth-child(-n+3) {
+      background-color: var(--brand-sage);
+    }
+
+    .strength-meter[data-level="4"] .strength-bar:nth-child(-n+4) {
+      background-color: var(--brand-forest);
+    }
+
+    .strength-label {
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+      line-height: 1.3;
+    }
+
+    /* Quiet Optional Checkout Auto-Fill Disclosure */
+    .optional-disclosure {
+      margin-top: 2px;
+    }
+
+    .disclosure-trigger {
+      padding: 6px 0;
+      border: 0;
+      background: transparent;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      transition: color 0.18s ease;
+    }
+
+    .disclosure-trigger:hover {
+      color: var(--brand-forest);
+    }
+
+    .disclosure-trigger .lucide {
+      width: 16px;
+      height: 16px;
+      color: var(--brand-forest);
+      transition: transform 0.28s var(--ease-out-expo);
+    }
+
+    .disclosure-trigger[aria-expanded="true"] .disclosure-icon {
+      transform: rotate(45deg);
+    }
+
+    .disclosure-panel {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.35s var(--ease-out-expo);
+    }
+
+    .disclosure-panel.is-open {
+      grid-template-rows: 1fr;
+    }
+
+    .disclosure-inner {
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    .disclosure-fields {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 12px 0 4px;
+    }
+
+    /* Primary Button */
+    .primary-btn {
+      margin-top: 6px;
+      height: 48px;
+      width: 100%;
+      padding: 0 20px;
+      border: 0;
+      border-radius: var(--radius-md);
+      background-color: var(--brand-forest);
+      color: var(--ink-inverse);
+      font-size: 0.9375rem;
+      font-weight: 600;
+      letter-spacing: -0.005em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      cursor: pointer;
+      transition: background-color 0.2s ease, transform 0.2s var(--ease-out-expo), opacity 0.2s ease;
+    }
+
+    .primary-btn:hover:not(:disabled) {
+      background-color: var(--brand-forest-hover);
+    }
+
+    .primary-btn:active:not(:disabled) {
+      background-color: var(--brand-forest-active);
+      transform: translateY(1px);
+    }
+
+    .primary-btn:disabled {
+      opacity: 0.72;
+      cursor: not-allowed;
+    }
+
+    .primary-btn .lucide {
+      width: 17px;
+      height: 17px;
+      transition: transform 0.25s var(--ease-out-expo);
+    }
+
+    .primary-btn:hover:not(:disabled) .btn-arrow {
+      transform: translateX(3px);
+    }
+
+    .btn-spinner {
+      display: none;
+      animation: spin 0.9s linear infinite;
+    }
+
+    .primary-btn.is-loading .btn-spinner {
+      display: inline-flex;
+    }
+
+    .primary-btn.is-loading .btn-arrow {
+      display: none;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Single Account Switch Prompt */
+    .auth-switch {
+      margin-top: 22px;
+      font-size: 0.875rem;
+      color: var(--ink-secondary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .auth-switch-link {
+      font-weight: 600;
+      color: var(--brand-forest);
+      text-decoration: underline;
+      text-decoration-color: rgba(42, 64, 40, 0.32);
+      text-underline-offset: 3px;
+      transition: color 0.18s ease, text-decoration-color 0.18s ease;
+    }
+
+    .auth-switch-link:hover {
+      color: var(--brand-forest-hover);
+      text-decoration-color: var(--brand-forest-hover);
+    }
+
+    /* Quiet Footer */
+    .form-footer {
+      font-size: 0.8125rem;
+      color: var(--ink-muted);
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .auth-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .showcase-column {
+        padding: 12px 12px 0;
+      }
+
+      .showcase-frame {
+        position: relative;
+        top: 0;
+        height: 240px;
+        min-height: 220px;
+        border-radius: 16px;
+      }
+
+      .showcase-scrim {
+        background:
+          linear-gradient(180deg,
+            rgba(20, 31, 19, 0.72) 0%,
+            rgba(20, 31, 19, 0.22) 36%,
+            rgba(20, 31, 19, 0.12) 56%,
+            rgba(17, 27, 16, 0.88) 100%);
+      }
+
+      .showcase-top {
+        padding: 18px 20px;
+      }
+
+      .brand-logo {
+        width: 40px;
+        height: 40px;
+      }
+
+      .brand-wordmark {
+        font-size: 1.2rem;
+      }
+
+      .showcase-bottom {
+        padding: 20px;
+      }
+
+      .story-heading {
+        font-size: 1.375rem;
+        max-width: 26ch;
+        margin-bottom: 0;
+      }
+
+      .story-copy {
+        display: none;
+      }
+
+      .form-column {
+        min-height: auto;
+        padding: 18px 20px 28px;
+        gap: 20px;
+      }
+
+      .form-workspace {
+        padding: 8px 0 16px;
+        margin: 0 auto;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .showcase-frame {
+        height: 200px;
+        min-height: 190px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="auth-layout">
+    <!-- Left Botanical Editorial Photo -->
+    <aside class="showcase-column" aria-label="BLAGSH bakery">
+      <div class="showcase-frame">
+        <img
+          class="showcase-photo"
+          src="assets/muffiness-box.jpg"
+          alt="Open unbleached kraft bakery box holding four freshly baked golden moringa and mung bean muffins on oatmeal linen with cotton twine and fresh moringa leaves"
+          fetchpriority="high"
+        >
+        <div class="showcase-scrim" aria-hidden="true"></div>
+
+        <div class="showcase-top">
+          <a href="index.html" class="brand-link" aria-label="BLAGSH home">
+            <img src="assets/muffiness-logo.png" alt="BLAGSH logo" class="brand-logo" width="46" height="46">
+            <span class="brand-wordmark">BLAGSH</span>
+          </a>
+        </div>
+
+        <div class="showcase-bottom">
+          <h2 class="story-heading">Boxed warm from the oven, made for sharing.</h2>
+          <p class="story-copy">Fresh moringa and mung bean muffins, ready for doorstep delivery or quick pickup.</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Right Registration Workspace -->
+    <section class="form-column" aria-label="Create account">
+      <header class="top-bar">
+        <a href="index.html" class="back-link">
+          <i data-lucide="arrow-left" aria-hidden="true"></i>
+          <span>Back to bakery</span>
+        </a>
+      </header>
+
+      <div class="form-workspace">
+        <div class="form-header">
+          <h1 class="form-title">Create your account</h1>
+          <p class="form-subtitle">Order fresh muffins, save your address, and track deliveries.</p>
+        </div>
+
+        <div class="status-banner" id="form-status" role="alert" aria-live="polite" hidden>
+          <i data-lucide="alert-circle" aria-hidden="true"></i>
+          <span></span>
+        </div>
+
+        <form class="auth-form" id="signup-form" novalidate>
+          <!-- Full Name (accounts.name) -->
+          <div class="field-group" id="name-group">
+            <label class="field-label" for="name">Full name</label>
+            <div class="input-shell">
+              <span class="input-icon" aria-hidden="true">
+                <i data-lucide="user"></i>
+              </span>
+              <input
+                class="field-input"
+                id="name"
+                name="name"
+                type="text"
+                autocomplete="name"
+                autocapitalize="words"
+                enterkeyhint="next"
+                placeholder="Chesca Santos"
+                aria-describedby="name-error"
+                required
+              >
+            </div>
+            <p class="field-error" id="name-error" hidden>
+              <i data-lucide="alert-circle" aria-hidden="true"></i>
+              <span></span>
+            </p>
+          </div>
+
+          <!-- Email Address (accounts.email) -->
+          <div class="field-group" id="email-group">
+            <label class="field-label" for="email">Email address</label>
+            <div class="input-shell">
+              <span class="input-icon" aria-hidden="true">
+                <i data-lucide="mail"></i>
+              </span>
+              <input
+                class="field-input"
+                id="email"
+                name="email"
+                type="email"
+                inputmode="email"
+                autocomplete="email"
+                spellcheck="false"
+                enterkeyhint="next"
+                placeholder="you@example.com"
+                aria-describedby="email-error"
+                required
+              >
+            </div>
+            <p class="field-error" id="email-error" hidden>
+              <i data-lucide="alert-circle" aria-hidden="true"></i>
+              <span></span>
+            </p>
+          </div>
+
+          <!-- Password (accounts.password) -->
+          <div class="field-group" id="password-group">
+            <label class="field-label" for="password">Password</label>
+            <div class="input-shell">
+              <span class="input-icon" aria-hidden="true">
+                <i data-lucide="lock"></i>
+              </span>
+              <input
+                class="field-input has-trailing"
+                id="password"
+                name="password"
+                type="password"
+                autocomplete="new-password"
+                enterkeyhint="next"
+                placeholder="At least 8 characters"
+                aria-describedby="password-strength-label password-error"
+                required
+              >
+              <button
+                type="button"
+                class="password-toggle"
+                data-toggle-target="password"
+                aria-label="Show password"
+                aria-pressed="false"
+              >
+                <i data-lucide="eye" aria-hidden="true"></i>
+              </button>
+            </div>
+
+            <div class="strength-meter" id="strength-meter" data-level="0" aria-live="polite" hidden>
+              <div class="strength-bars" aria-hidden="true">
+                <span class="strength-bar"></span>
+                <span class="strength-bar"></span>
+                <span class="strength-bar"></span>
+                <span class="strength-bar"></span>
+              </div>
+              <span class="strength-label" id="password-strength-label"></span>
+            </div>
+
+            <p class="field-error" id="password-error" hidden>
+              <i data-lucide="alert-circle" aria-hidden="true"></i>
+              <span></span>
+            </p>
+          </div>
+
+          <!-- Confirm Password -->
+          <div class="field-group" id="confirm-group">
+            <label class="field-label" for="confirm-password">Confirm password</label>
+            <div class="input-shell">
+              <span class="input-icon" aria-hidden="true">
+                <i data-lucide="lock-keyhole"></i>
+              </span>
+              <input
+                class="field-input has-trailing"
+                id="confirm-password"
+                name="confirm_password"
+                type="password"
+                autocomplete="new-password"
+                enterkeyhint="done"
+                placeholder="Repeat your password"
+                aria-describedby="confirm-error"
+                required
+              >
+              <button
+                type="button"
+                class="password-toggle"
+                data-toggle-target="confirm-password"
+                aria-label="Show confirm password"
+                aria-pressed="false"
+              >
+                <i data-lucide="eye" aria-hidden="true"></i>
+              </button>
+            </div>
+            <p class="field-error" id="confirm-error" hidden>
+              <i data-lucide="alert-circle" aria-hidden="true"></i>
+              <span></span>
+            </p>
+          </div>
+
+          <!-- Optional Checkout Auto-Fill (accounts.phone & accounts.address) -->
+          <div class="optional-disclosure">
+            <button
+              type="button"
+              class="disclosure-trigger"
+              id="delivery-toggle"
+              aria-expanded="false"
+              aria-controls="optional-delivery-panel"
+            >
+              <i data-lucide="plus" class="disclosure-icon" aria-hidden="true"></i>
+              <span>Add phone &amp; delivery address (optional)</span>
+            </button>
+
+            <div class="disclosure-panel" id="optional-delivery-panel">
+              <div class="disclosure-inner">
+                <div class="disclosure-fields">
+                  <div class="field-group" id="phone-group">
+                    <label class="field-label" for="phone">Phone number</label>
+                    <div class="input-shell">
+                      <span class="input-icon" aria-hidden="true">
+                        <i data-lucide="phone"></i>
+                      </span>
+                      <input
+                        class="field-input"
+                        id="phone"
+                        name="phone"
+                        type="tel"
+                        inputmode="tel"
+                        autocomplete="tel"
+                        enterkeyhint="next"
+                        placeholder="+63 917 123 4567"
+                        aria-describedby="phone-error"
+                      >
+                    </div>
+                    <p class="field-error" id="phone-error" hidden>
+                      <i data-lucide="alert-circle" aria-hidden="true"></i>
+                      <span></span>
+                    </p>
+                  </div>
+
+                  <div class="field-group" id="address-group">
+                    <label class="field-label" for="address">Default delivery address</label>
+                    <div class="input-shell is-textarea">
+                      <span class="input-icon" aria-hidden="true">
+                        <i data-lucide="map-pin"></i>
+                      </span>
+                      <textarea
+                        class="field-textarea"
+                        id="address"
+                        name="address"
+                        rows="2"
+                        autocomplete="street-address"
+                        placeholder="Street, barangay, city"
+                      ></textarea>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" class="primary-btn" id="submit-btn">
+            <span class="btn-spinner" aria-hidden="true">
+              <i data-lucide="loader-circle"></i>
+            </span>
+            <span id="submit-label">Create account</span>
+            <i data-lucide="arrow-right" class="btn-arrow" aria-hidden="true"></i>
+          </button>
+        </form>
+
+        <p class="auth-switch">
+          <span>Already have an account?</span>
+          <a href="login.html" class="auth-switch-link" id="signin-switch-link">Sign in</a>
+        </p>
+      </div>
+
+      <footer class="form-footer">
+        <span>&copy; 2026 BLAGSH</span>
+      </footer>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const AUTH_CONFIG = {
+        signupEndpoint: '/api/auth/signup',
+        customerHome: 'client/home.html'
+      };
+
+      const urlParams = new URLSearchParams(window.location.search);
+      const rawNext = urlParams.get('next') || '';
+      const safeNext =
+        rawNext && !rawNext.startsWith('http') && !rawNext.startsWith('//') && !rawNext.includes('..') && !rawNext.startsWith('admin/')
+          ? rawNext.replace(/^\/+/, '')
+          : '';
+      if (safeNext) {
+        const signinLink = document.getElementById('signin-switch-link');
+        if (signinLink) signinLink.href = 'login.html?next=' + encodeURIComponent(safeNext);
+      }
+
+      function refreshIcons() {
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons({
+            attrs: {
+              'stroke-width': 1.8,
+              'stroke-linecap': 'round',
+              'stroke-linejoin': 'round'
+            }
+          });
+        }
+      }
+      refreshIcons();
+
+      // Optional delivery disclosure
+      const deliveryToggle = document.getElementById('delivery-toggle');
+      const deliveryPanel = document.getElementById('optional-delivery-panel');
+
+      deliveryToggle.addEventListener('click', () => {
+        const isOpen = deliveryToggle.getAttribute('aria-expanded') === 'true';
+        deliveryToggle.setAttribute('aria-expanded', String(!isOpen));
+        deliveryPanel.classList.toggle('is-open', !isOpen);
+      });
+
+      // Password visibility toggles
+      document.querySelectorAll('.password-toggle').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const targetId = btn.getAttribute('data-toggle-target');
+          const input = document.getElementById(targetId);
+          if (!input) return;
+
+          const showText = input.type === 'password';
+          input.type = showText ? 'text' : 'password';
+          btn.setAttribute('aria-pressed', String(showText));
+          btn.setAttribute('aria-label', showText ? 'Hide password' : 'Show password');
+          btn.innerHTML = showText
+            ? '<i data-lucide="eye-off" aria-hidden="true"></i>'
+            : '<i data-lucide="eye" aria-hidden="true"></i>';
+          refreshIcons();
+        });
+      });
+
+      const signupForm = document.getElementById('signup-form');
+      const nameInput = document.getElementById('name');
+      const emailInput = document.getElementById('email');
+      const passwordInput = document.getElementById('password');
+      const confirmInput = document.getElementById('confirm-password');
+      const phoneInput = document.getElementById('phone');
+      const addressInput = document.getElementById('address');
+
+      const nameGroup = document.getElementById('name-group');
+      const nameError = document.getElementById('name-error');
+      const emailGroup = document.getElementById('email-group');
+      const emailError = document.getElementById('email-error');
+      const passwordGroup = document.getElementById('password-group');
+      const passwordError = document.getElementById('password-error');
+      const confirmGroup = document.getElementById('confirm-group');
+      const confirmError = document.getElementById('confirm-error');
+      const phoneGroup = document.getElementById('phone-group');
+      const phoneError = document.getElementById('phone-error');
+      const formStatus = document.getElementById('form-status');
+
+      const strengthMeter = document.getElementById('strength-meter');
+      const strengthLabel = document.getElementById('password-strength-label');
+
+      const submitBtn = document.getElementById('submit-btn');
+      const submitLabel = document.getElementById('submit-label');
+
+      const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+      const PHONE_REGEX = /^[+\d][\d\s\-()]{6,18}$/;
+
+      function setFieldError(group, errorEl, message) {
+        group.classList.add('has-error');
+        errorEl.querySelector('span').textContent = message;
+        errorEl.hidden = false;
+        const input = group.querySelector('input, textarea');
+        if (input) input.setAttribute('aria-invalid', 'true');
+      }
+
+      function clearFieldError(group, errorEl) {
+        group.classList.remove('has-error');
+        errorEl.hidden = true;
+        const input = group.querySelector('input, textarea');
+        if (input) input.removeAttribute('aria-invalid');
+      }
+
+      function showBanner(bannerEl, tone, message) {
+        const iconMap = {
+          error: 'alert-circle',
+          success: 'check-circle-2',
+          info: 'info'
+        };
+        bannerEl.dataset.tone = tone;
+        const iconHost = bannerEl.querySelector('svg, i');
+        const msgEl = bannerEl.querySelector('span');
+        if (iconHost) {
+          const freshIcon = document.createElement('i');
+          freshIcon.setAttribute('data-lucide', iconMap[tone] || 'info');
+          freshIcon.setAttribute('aria-hidden', 'true');
+          iconHost.replaceWith(freshIcon);
+        }
+        msgEl.textContent = message;
+        bannerEl.hidden = false;
+        refreshIcons();
+      }
+
+      function clearBanner(bannerEl) {
+        bannerEl.hidden = true;
+      }
+
+      function setButtonLoading(isLoading) {
+        submitBtn.disabled = isLoading;
+        submitBtn.classList.toggle('is-loading', isLoading);
+        submitLabel.textContent = isLoading ? 'Creating account...' : 'Create account';
+      }
+
+      // Progressive password strength feedback
+      function evaluatePasswordStrength(val) {
+        let score = 0;
+        if (val.length >= 8) score += 1;
+        if (/[a-z]/.test(val) && /[A-Z]/.test(val)) score += 1;
+        if (/\d/.test(val)) score += 1;
+        if (/[^A-Za-z0-9]/.test(val) || val.length >= 12) score += 1;
+
+        if (val.length < 8) {
+          const remaining = 8 - val.length;
+          return {
+            level: 1,
+            text: 'Add at least ' + remaining + ' more character' + (remaining === 1 ? '.' : 's.')
+          };
+        }
+
+        const labels = {
+          1: 'Weak. Mix uppercase letters, numbers, or symbols.',
+          2: 'Fair. Adding a number or symbol strengthens it.',
+          3: 'Good password.',
+          4: 'Strong password.'
+        };
+        return { level: Math.max(1, score), text: labels[Math.max(1, score)] };
+      }
+
+      passwordInput.addEventListener('input', () => {
+        const val = passwordInput.value;
+        if (!val) {
+          strengthMeter.hidden = true;
+          strengthMeter.dataset.level = '0';
+          strengthLabel.textContent = '';
+        } else {
+          const res = evaluatePasswordStrength(val);
+          strengthMeter.hidden = false;
+          strengthMeter.dataset.level = String(res.level);
+          strengthLabel.textContent = res.text;
+        }
+        clearFieldError(passwordGroup, passwordError);
+        if (confirmInput.value) clearFieldError(confirmGroup, confirmError);
+        clearBanner(formStatus);
+      });
+
+      nameInput.addEventListener('input', () => {
+        clearFieldError(nameGroup, nameError);
+        clearBanner(formStatus);
+      });
+
+      emailInput.addEventListener('input', () => {
+        clearFieldError(emailGroup, emailError);
+        clearBanner(formStatus);
+      });
+
+      confirmInput.addEventListener('input', () => {
+        clearFieldError(confirmGroup, confirmError);
+        clearBanner(formStatus);
+      });
+
+      phoneInput.addEventListener('input', () => {
+        clearFieldError(phoneGroup, phoneError);
+        clearBanner(formStatus);
+      });
+
+      // Sign Up submission
+      signupForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        clearBanner(formStatus);
+
+        const name = nameInput.value.trim();
+        const email = emailInput.value.trim();
+        const password = passwordInput.value;
+        const confirmPassword = confirmInput.value;
+        const phone = phoneInput.value.trim();
+        const address = addressInput.value.trim();
+
+        let isValid = true;
+
+        if (!name) {
+          setFieldError(nameGroup, nameError, 'Enter your full name.');
+          isValid = false;
+        } else if (name.length < 2) {
+          setFieldError(nameGroup, nameError, 'Enter at least 2 characters.');
+          isValid = false;
+        }
+
+        if (!email) {
+          setFieldError(emailGroup, emailError, 'Enter your email address.');
+          isValid = false;
+        } else if (!EMAIL_REGEX.test(email)) {
+          setFieldError(emailGroup, emailError, 'Enter a valid email address such as name@example.com.');
+          isValid = false;
+        }
+
+        if (!password) {
+          setFieldError(passwordGroup, passwordError, 'Create a password.');
+          isValid = false;
+        } else if (password.length < 8) {
+          setFieldError(passwordGroup, passwordError, 'Use at least 8 characters.');
+          isValid = false;
+        }
+
+        if (!confirmPassword) {
+          setFieldError(confirmGroup, confirmError, 'Confirm your password.');
+          isValid = false;
+        } else if (password !== confirmPassword) {
+          setFieldError(confirmGroup, confirmError, 'Passwords do not match.');
+          isValid = false;
+        }
+
+        if (phone && !PHONE_REGEX.test(phone)) {
+          if (!deliveryPanel.classList.contains('is-open')) {
+            deliveryToggle.setAttribute('aria-expanded', 'true');
+            deliveryPanel.classList.add('is-open');
+          }
+          setFieldError(phoneGroup, phoneError, 'Enter a valid contact number or leave it blank.');
+          isValid = false;
+        }
+
+        if (!isValid) {
+          const firstInvalid = signupForm.querySelector('[aria-invalid="true"]');
+          if (firstInvalid) firstInvalid.focus();
+          return;
+        }
+
+        setButtonLoading(true);
+
+        const payload = {
+          name,
+          email,
+          password,
+          phone: phone || null,
+          address: address || null
+        };
+
+        try {
+          if (window.location.protocol === 'file:') {
+            await new Promise((resolve) => setTimeout(resolve, 400));
+            showBanner(
+              formStatus,
+              'info',
+              'Account signup is not available in offline preview. Please open BLAGSH through the live site.'
+            );
+            return;
+          }
+
+          const response = await fetch(AUTH_CONFIG.signupEndpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'same-origin',
+            body: JSON.stringify(payload)
+          });
+
+          const data = await response.json().catch(() => ({}));
+
+          if (!response.ok) {
+            if (response.status === 409) {
+              setFieldError(emailGroup, emailError, 'An account with this email already exists. Try signing in instead.');
+              emailInput.focus();
+            } else {
+              showBanner(formStatus, 'error', data.error || data.message || 'Could not create your account right now. Try again.');
+            }
+            return;
+          }
+
+          showBanner(formStatus, 'success', 'Account created. Taking you to BLAGSH...');
+          setTimeout(() => {
+            window.location.href = safeNext || AUTH_CONFIG.customerHome;
+          }, 350);
+        } catch (err) {
+          showBanner(
+            formStatus,
+            'error',
+            'Unable to connect right now. Check your internet connection and try again.'
+          );
+        } finally {
+          setButtonLoading(false);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
