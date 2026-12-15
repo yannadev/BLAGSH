@@ -951,16 +951,9 @@ async function handleApi(req, res, urlObj) {
       }
 
       if (method === 'DELETE') {
-        const txCount = db
-          .prepare('SELECT COUNT(*) AS count FROM transactions WHERE account_id = ?')
-          .get(cid).count;
-        if (txCount > 0) {
-          return sendJson(res, 409, {
-            error: 'This customer has past orders and cannot be deleted to preserve order history.'
-          });
-        }
         db.exec('BEGIN');
         try {
+          db.prepare('DELETE FROM transactions WHERE account_id = ?').run(cid);
           db.prepare('DELETE FROM reviews WHERE account_id = ?').run(cid);
           db.prepare("DELETE FROM accounts WHERE account_id = ? AND role = 'customer'").run(cid);
           db.exec('COMMIT');

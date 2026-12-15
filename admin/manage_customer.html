@@ -2061,9 +2061,8 @@
           addressInput.value = customer.address || '';
 
           deleteZone.hidden = false;
-          const hasOrders = Number(customer.order_count || 0) > 0;
-          deleteTriggerBtn.hidden = hasOrders;
-          deleteLockedNote.hidden = !hasOrders;
+          deleteTriggerBtn.hidden = false;
+          deleteLockedNote.hidden = true;
         } else {
           editingCustomerId = null;
           drawerTitle.textContent = 'Add customer';
@@ -2117,9 +2116,13 @@
         const target = customers.find((c) => Number(c.account_id) === targetId);
         if (!target) return;
 
+        const orderCount = Number(target.order_count || 0);
         const revCount = Number(target.review_count || 0);
-        const revSentence = revCount > 0
-          ? 'This permanently removes their account and ' + revCount + ' ' + (revCount === 1 ? 'review' : 'reviews') + '. This cannot be undone.'
+        const extras = [];
+        if (orderCount > 0) extras.push(orderCount + ' ' + (orderCount === 1 ? 'order' : 'orders'));
+        if (revCount > 0) extras.push(revCount + ' ' + (revCount === 1 ? 'review' : 'reviews'));
+        const impactSentence = extras.length > 0
+          ? 'This permanently removes their account along with ' + extras.join(' and ') + '. This cannot be undone.'
           : 'This permanently removes this customer account from BLAGSH. This cannot be undone.';
 
         const confirmed = window.BLAGSH_MODAL
@@ -2127,7 +2130,7 @@
               tone: 'danger',
               icon: 'trash-2',
               title: 'Delete ' + target.name + '?',
-              message: revSentence,
+              message: impactSentence,
               detail: target.email + (target.phone ? ' · ' + target.phone : ''),
               confirmText: 'Delete account',
               cancelText: 'Cancel'

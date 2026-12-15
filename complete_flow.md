@@ -148,7 +148,7 @@ erDiagram
 | Edit muffin details & pricing | **Yes** | Updates `products` (auto-updating `updated_at`); past `transaction_items.unit_price` snapshots remain untouched. |
 | Toggle muffin availability (`is_available`) | **Yes** | 1-click switch (`1` ↔ `0`) immediately updates storefront visibility (`Available` vs `Sold out`). |
 | Delete a muffin | **Conditional** | Allowed if never ordered. If referenced by existing `transaction_items`, foreign key protects order history — admin should toggle **`Unavailable`** (`is_available = 0`) instead of hard deleting. |
-| Manage customer accounts (`admin/manage_customer.html`) | **Yes** | Create, view, search, edit (name, email, phone, address, optional password reset), and delete customer accounts (`role = 'customer'`). Accounts with past orders are protected from deletion (`409 Conflict`) to preserve order history. |
+| Manage customer accounts (`admin/manage_customer.html`) | **Yes** | Create, view, search, edit (name, email, phone, address, optional password reset), and delete customer accounts (`role = 'customer'`), cascading their orders and reviews after danger confirmation. |
 | Self-register as admin via `signup.html` | **No** | `signup.html` **always** creates `role = 'customer'`. Admin accounts are seeded or promoted directly in the database. |
 
 ---
@@ -254,7 +254,7 @@ Every frontend HTML file is already wired to these endpoints:
 | `GET` | `/api/admin/customers` | Admin only | Lists all `customer` accounts with order counts, total spent, and review counts (never returns password hashes). |
 | `POST` | `/api/admin/customers` | Admin only | Creates a new `customer` account (`name`, `email`, hashed `password`, optional `phone`/`address`). |
 | `PUT` | `/api/admin/customers/:id` | Admin only | Updates customer `name`, `email`, `phone`, `address`, and optionally resets `password`. |
-| `DELETE` | `/api/admin/customers/:id` | Admin only | Deletes a `customer` account if they have 0 orders; returns `409 Conflict` if past orders exist. |
+| `DELETE` | `/api/admin/customers/:id` | Admin only | Deletes a `customer` account along with their transactions (and cascaded items) and reviews inside a single atomic transaction. |
 
 ---
 
