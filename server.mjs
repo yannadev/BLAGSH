@@ -51,10 +51,19 @@ if (process.env.NODE_ENV === 'production' && !process.env.SESSION_SECRET) {
   console.warn('[BLAGSH] Warning: SESSION_SECRET is not set. Set SESSION_SECRET in Railway Variables so sessions persist across restarts.');
 }
 
-const SEED_ADMIN_NAME = (process.env.ADMIN_NAME || 'BLAGSH Admin').trim();
-const SEED_ADMIN_EMAIL = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
-const SEED_ADMIN_PHONE = (process.env.ADMIN_PHONE || '').trim() || null;
-const SEED_ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
+function getConfiguredAdmins() {
+  const suffixes = ['', '2', '3', '4', '5'];
+  const list = [];
+  for (const s of suffixes) {
+    const email = (process.env[`ADMIN${s}_EMAIL`] || '').trim().toLowerCase();
+    const password = process.env[`ADMIN${s}_PASSWORD`] || '';
+    if (!email || !password) continue;
+    const name = (process.env[`ADMIN${s}_NAME`] || 'BLAGSH Admin').trim();
+    const phone = (process.env[`ADMIN${s}_PHONE`] || '').trim() || null;
+    list.push({ name, email, phone, password });
+  }
+  return list;
+}
 
 fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
 fs.mkdirSync(UPLOADS_DIR, { recursive: true });
@@ -84,26 +93,24 @@ function verifyPassword(password, storedHash) {
 }
 
 function seedInitialData() {
-  // 1. Ensure default admin exists (only seeded account — no sample customers)
-  const existingAdmin = db
-    .prepare('SELECT account_id FROM accounts WHERE role = ? LIMIT 1')
-    .get('admin');
+  // 1. Ensure all configured admin accounts exist (never overwrites existing accounts)
+  const configuredAdmins = getConfiguredAdmins();
+  const findByEmail = db.prepare('SELECT account_id FROM accounts WHERE email = ? LIMIT 1');
+  const insertAdmin = db.prepare(
+    `INSERT INTO accounts (name, email, password, role, phone)
+     VALUES (?, ?, ?, 'admin', ?)`
+  );
 
-  if (!existingAdmin) {
-    if (SEED_ADMIN_EMAIL && SEED_ADMIN_PASSWORD) {
-      db.prepare(
-        `INSERT INTO accounts (name, email, password, role, phone)
-         VALUES (?, ?, ?, 'admin', ?)`
-      ).run(
-        SEED_ADMIN_NAME,
-        SEED_ADMIN_EMAIL,
-        hashPassword(SEED_ADMIN_PASSWORD),
-        SEED_ADMIN_PHONE
-      );
-      console.log(`[BLAGSH] Seeded initial admin account: ${SEED_ADMIN_NAME}`);
-    } else {
-      console.warn('[BLAGSH] No admin account exists yet. Set ADMIN_EMAIL and ADMIN_PASSWORD in environment variables to create one.');
+  for (const adm of configuredAdmins) {
+    if (!findByEmail.get(adm.email)) {
+      insertAdmin.run(adm.name, adm.email, hashPassword(adm.password), adm.phone);
+      console.log(`[BLAGSH] Seeded admin account: ${adm.name}`);
     }
+  }
+
+  const anyAdmin = db.prepare('SELECT account_id FROM accounts WHERE role = ? LIMIT 1').get('admin');
+  if (!anyAdmin) {
+    console.warn('[BLAGSH] No admin account exists yet. Set ADMIN_EMAIL and ADMIN_PASSWORD in environment variables to create one.');
   }
 
   // 2. Seed initial muffin catalog if empty
